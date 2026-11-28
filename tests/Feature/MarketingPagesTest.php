@@ -91,7 +91,7 @@ class MarketingPagesTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('<meta name="description"', false)
-            ->assertSee('<meta property="og:image" content="'.asset('images/dashboard.jpg').'">', false);
+            ->assertSee('<meta property="og:image" content="'.asset('images/og-image.jpg').'">', false);
     }
 
     #[Test]

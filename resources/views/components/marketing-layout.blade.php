@@ -16,7 +16,7 @@
     <meta property="og:title" content="{{ $title ?? config('app.name').': inventory for small shops' }}">
     <meta property="og:description" content="{{ $description }}">
     <meta property="og:url" content="{{ url()->current() }}">
-    <meta property="og:image" content="{{ asset('images/dashboard.jpg') }}">
+    <meta property="og:image" content="{{ asset('images/og-image.jpg') }}">
     <meta name="twitter:card" content="summary_large_image">
 
     {{-- Page-specific scripts, e.g. the home page hero animation. --}}

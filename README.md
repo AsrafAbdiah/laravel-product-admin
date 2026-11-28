@@ -6,22 +6,34 @@ Inventory management for small shops: a multi-tenant SaaS built with Laravel 13.
 
 Each shop (team) gets its own products, categories, stock history and members, fully isolated from other shops.
 
-![BandarOS demo: find low stock, restock a product, see it in the stock history and audit log](docs/screenshots/demo.gif)
+![BandarOS demo: the landing page, then finding low stock, restocking a product, and seeing it in the stock history and audit log](docs/screenshots/demo.gif)
 
-<sub>Demo: the dashboard flags low stock → filter the product list → restock an out-of-stock item → it's recorded in the stock history and the audit log → dark mode.</sub>
+<sub>Demo: the landing page → the dashboard flags low stock → filter the product list → restock an item running out → it's recorded in the stock history and the audit log → dark mode.</sub>
 
 <table>
   <tr>
+    <td width="50%"><img src="docs/screenshots/landing.jpg" alt="Public landing page with the shop model and floating stock, team and audit cards"></td>
+    <td width="50%"><img src="docs/screenshots/dashboard.jpg" alt="Dashboard with the setup checklist and stock totals"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Landing page</sub></td>
+    <td align="center"><sub>Dashboard: setup checklist and stock totals</sub></td>
+  </tr>
+  <tr>
     <td width="50%"><img src="docs/screenshots/products.jpg" alt="Product list with filters, stock badges and bulk actions"></td>
     <td width="50%"><img src="docs/screenshots/team.jpg" alt="Team page with plan usage, members and roles"></td>
+  </tr>
+  <tr>
+    <td align="center"><sub>Products: filters, stock badges, bulk actions</sub></td>
+    <td align="center"><sub>Team: plan usage, members and roles</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/screenshots/dashboard-dark.jpg" alt="Dashboard in dark mode"></td>
     <td width="50%" align="center"><img src="docs/screenshots/mobile.jpg" alt="Product list on a phone" width="45%"></td>
   </tr>
   <tr>
-    <td align="center"><sub>Products: filters, stock badges, bulk actions</sub></td>
-    <td align="center"><sub>Team: plan usage, members and roles · Dark mode · Mobile</sub></td>
+    <td align="center"><sub>Dark mode</sub></td>
+    <td align="center"><sub>Mobile</sub></td>
   </tr>
 </table>
 
