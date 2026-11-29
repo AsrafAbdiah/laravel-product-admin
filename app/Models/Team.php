@@ -39,7 +39,16 @@ class Team extends Model
     {
         return [
             'onboarding_dismissed_at' => 'datetime',
+            'suspended_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Suspended by a platform admin: its members can't use it until it's lifted.
+     */
+    public function isSuspended(): bool
+    {
+        return $this->suspended_at !== null;
     }
 
     /**

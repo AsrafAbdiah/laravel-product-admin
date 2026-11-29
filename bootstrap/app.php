@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsurePlatformAdmin;
 use App\Http\Middleware\EnsureTokenCanAct;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetCurrentTeam;
@@ -21,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'team' => SetCurrentTeam::class,
             'token.ability' => EnsureTokenCanAct::class,
+            'platform.admin' => EnsurePlatformAdmin::class,
         ]);
 
         // Security headers (CSP, clickjacking, MIME sniffing...) on every response.

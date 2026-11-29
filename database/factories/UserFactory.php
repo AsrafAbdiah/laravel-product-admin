@@ -43,7 +43,8 @@ class UserFactory extends Factory
     public function configure(): static
     {
         return $this->afterCreating(function (User $user) {
-            if ($user->current_team_id) {
+            // Platform admins (BandarOS staff) belong to no shop.
+            if ($user->current_team_id || $user->is_platform_admin) {
                 return;
             }
 
@@ -70,6 +71,16 @@ class UserFactory extends Factory
         return $this->afterCreating(function (User $user) use ($role) {
             $user->setTeamRole($user->currentTeam, $role);
         });
+    }
+
+    /**
+     * BandarOS staff: can open /admin, and belongs to no shop.
+     */
+    public function platformAdmin(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'is_platform_admin' => true,
+        ]);
     }
 
     /**

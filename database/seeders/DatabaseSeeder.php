@@ -121,6 +121,9 @@ class DatabaseSeeder extends Seeder
         ], self::SECOND_SHOP_CATALOGUE, withHistory: false);
 
         app(CurrentTeam::class)->set(null);
+
+        // Extra shops and the BandarOS staff account for the platform admin area.
+        $this->call(PlatformDemoSeeder::class);
     }
 
     /**
@@ -130,7 +133,7 @@ class DatabaseSeeder extends Seeder
      * @param  array<int, array{0: string, 1: string, 2: string}>  $members  name, email, role (the first is the owner)
      * @param  array<string, array<int, array{0: string, 1: float, 2: int, 3: string}>>  $catalogue
      */
-    private function seedShop(Team $team, array $members, array $catalogue, bool $withHistory): void
+    protected function seedShop(Team $team, array $members, array $catalogue, bool $withHistory): void
     {
         app(CurrentTeam::class)->set($team);
 

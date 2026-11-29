@@ -32,6 +32,11 @@ class SetCurrentTeam
                 }
             }
 
+            // BandarOS staff usually belong to no shop: send them to their own area.
+            if ($team === null && $user->isPlatformAdmin() && ! $request->expectsJson()) {
+                return redirect()->route('admin.overview');
+            }
+
             // Fail closed: without a team, team-scoped queries would not be
             // filtered, so a user with no team is not let in at all.
             abort_if($team === null, Response::HTTP_FORBIDDEN, 'You are not a member of any team.');

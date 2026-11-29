@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Controllers\Admin\AccountController;
+use App\Http\Controllers\Admin\OverviewController;
+use App\Http\Controllers\Admin\ShopController as AdminShopController;
 use App\Http\Controllers\Web\ActivityController;
 use App\Http\Controllers\Web\CategoryController;
 use App\Http\Controllers\Web\DashboardController;
@@ -23,6 +26,19 @@ Route::controller(MarketingController::class)->group(function () {
     Route::get('/pricing', 'pricing')->name('pricing');
     Route::get('/terms', 'terms')->name('terms');
     Route::get('/privacy', 'privacy')->name('privacy');
+});
+
+// The platform admin area, for BandarOS staff only (anyone else gets a 404).
+// No "team" middleware: these pages look across every shop on purpose.
+Route::prefix('admin')->name('admin.')->middleware(['auth', 'verified'])->group(function () {
+    // Where an admin sets up two-factor login, so it must not require it.
+    Route::get('/account', AccountController::class)->middleware('platform.admin:setup')->name('account');
+
+    Route::middleware('platform.admin')->group(function () {
+        Route::get('/', OverviewController::class)->name('overview');
+        Route::get('/shops', [AdminShopController::class, 'index'])->name('shops.index');
+        Route::get('/shops/{team}', [AdminShopController::class, 'show'])->name('shops.show');
+    });
 });
 
 // Signed-in, verified members of a team. What each person may do on these

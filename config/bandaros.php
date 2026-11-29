@@ -30,6 +30,7 @@ return [
         'free' => [
             'name' => 'Free',
             'price' => 'RM 0',
+            'monthly_price' => 0,         // in RM; used for revenue figures in the admin area
             'period' => 'forever',
             'tagline' => 'For a new shop getting organised.',
             'max_products' => 100,
@@ -39,6 +40,7 @@ return [
         'pro' => [
             'name' => 'Pro',
             'price' => 'RM 49',
+            'monthly_price' => 49,
             'period' => 'per month',
             'tagline' => 'For a growing shop with a team.',
             'max_products' => null,
@@ -46,6 +48,22 @@ return [
             'import' => true,
         ],
     ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Platform admin
+    |--------------------------------------------------------------------------
+    |
+    | BandarOS staff (users with is_platform_admin) can open /admin. They must
+    | have two-factor login turned on first, unless this is switched off (the
+    | local demo does that in .env, so the seeded admin works straight away).
+    |
+    */
+
+    'admin_requires_2fa' => (bool) env('BANDAROS_ADMIN_REQUIRES_2FA', true),
+
+    // A "log in as" session for helping a user ends by itself after this long.
+    'impersonation_minutes' => 30,
 
     // Linked from the public website's footer.
     'repository_url' => 'https://github.com/AsrafAbdiah/laravel-product-admin',
