@@ -46,6 +46,7 @@ Each shop (team) gets its own products, categories, stock history and members, f
 - **Plans:** Free (100 products, 2 members, no import) and Pro (unlimited); payments not connected yet
 - **REST API** with Sanctum tokens (read-only or read-write), documented with Swagger at `/api/documentation`
 - **UI:** warm editorial design system (Instrument Serif, Plus Jakarta Sans, JetBrains Mono; terracotta brand from the logo), an editorial hero with GSAP entrance motion, sidebar app shell, Ctrl+K command palette, dark mode, toasts, confirm dialogs, mobile layouts (Blade, Tailwind 4, Alpine.js)
+- **Platform admin** (`/admin`, for BandarOS staff): every shop at a glance (sign-ups per week, Free vs Pro, estimated monthly revenue), search and filter shops, change a shop's plan, suspend it, and "log in as" a member to help them, with every action in that shop's audit log
 - **Onboarding:** a public website (landing page, pricing built from the real plan limits, terms, privacy) and a "Get your shop set up" checklist for new shops
 
 ## Getting started
@@ -74,6 +75,7 @@ For background work and scheduled tasks, also run `php artisan queue:work` and `
 | staff@example.com | BandarOS Demo Store | Staff |
 | user@example.com | BandarOS Demo Store | Viewer |
 | siti@example.com | Kedai Kopi Siti (Free) | Owner |
+| platform@example.com | none: BandarOS staff | Platform admin (`/admin`) |
 
 ## Roles
 
@@ -95,7 +97,8 @@ Log in with `POST /api/login` (or create a token under Account settings > API to
 - **Authorization:** policies check the role's permissions in the current team plus plan limits, and return clear "upgrade" messages.
 - **Stock history:** a model observer records every stock change; Laravel `Context` labels imports.
 - **Audit log:** spatie/laravel-activitylog, scoped per team.
-- **Tests:** 216 PHPUnit tests, including tenant-isolation and role-matrix suites. Pint and Larastan (level 5) run in CI (`.github/workflows/ci.yml`).
+- **Platform admin:** `/admin` deliberately skips the `team` middleware so it can see every shop, and has its own gate instead: anyone who isn't a platform admin gets a 404, and two-factor login is required unless `BANDAROS_ADMIN_REQUIRES_2FA=false` (as in the local demo). Make an admin with `php artisan bandaros:make-admin you@example.com`. "Log in as" asks for the admin's password again, shows a banner, ends by itself after 30 minutes, blocks password, 2FA and API-token changes, and is written to the shop's own audit log so its owner can see it. Members of a suspended shop are blocked on the web and the API.
+- **Tests:** 245 PHPUnit tests, including tenant-isolation and role-matrix suites. Pint and Larastan (level 5) run in CI (`.github/workflows/ci.yml`).
 
 ```bash
 php artisan test
