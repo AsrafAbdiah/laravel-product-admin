@@ -29,6 +29,9 @@
                             @if ($role = $roles[$member->id] ?? null)
                                 <x-ui.badge :tone="$role === 'owner' ? 'brand' : 'neutral'">{{ ucfirst($role) }}</x-ui.badge>
                             @endif
+                            @unless ($member->isPlatformAdmin() || $team->isSuspended())
+                                <x-ui.button :href="route('admin.shops.impersonate', [$team, $member])" variant="secondary" size="sm" icon="eye">Log in as</x-ui.button>
+                            @endunless
                         </li>
                     @endforeach
                 </ul>

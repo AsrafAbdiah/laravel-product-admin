@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AccountController;
+use App\Http\Controllers\Admin\ImpersonationController;
 use App\Http\Controllers\Admin\OverviewController;
 use App\Http\Controllers\Admin\ShopActionController;
 use App\Http\Controllers\Admin\ShopController as AdminShopController;
@@ -42,8 +43,18 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'verified'])->group(
         Route::put('/shops/{team}/plan', [ShopActionController::class, 'updatePlan'])->name('shops.plan');
         Route::post('/shops/{team}/suspension', [ShopActionController::class, 'suspend'])->name('shops.suspend');
         Route::delete('/shops/{team}/suspension', [ShopActionController::class, 'unsuspend'])->name('shops.unsuspend');
+
+        // "Log in as" a shop member. The admin re-enters their password first.
+        Route::middleware('password.confirm')->group(function () {
+            Route::get('/shops/{team}/impersonate/{user}', [ImpersonationController::class, 'create'])->name('shops.impersonate');
+            Route::post('/shops/{team}/impersonate/{user}', [ImpersonationController::class, 'store'])->name('shops.impersonate.store');
+        });
     });
 });
+
+// Ends a "log in as" session. The session belongs to the user being viewed,
+// so this only needs a login, not admin rights.
+Route::post('/impersonation/stop', [ImpersonationController::class, 'destroy'])->middleware('auth')->name('impersonation.stop');
 
 // Signed-in, verified members of a team. What each person may do on these
 // pages is decided by policies, from their role in the current team.

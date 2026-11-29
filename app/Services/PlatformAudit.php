@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Activity;
 use App\Models\Team;
+use App\Models\User;
 
 /**
  * Records what platform admins do to a shop: plan changes, suspensions and
@@ -13,12 +14,16 @@ use App\Models\Team;
  */
 class PlatformAudit
 {
-    public function log(Team $team, string $event, string $description): void
+    /**
+     * $causer defaults to the logged-in user; pass the admin explicitly when
+     * the session is logged in as someone else ("log in as").
+     */
+    public function log(Team $team, string $event, string $description, ?User $causer = null): void
     {
         activity('platform')
             ->event($event)
             ->performedOn($team)
-            ->causedBy(auth()->user())
+            ->causedBy($causer ?? auth()->user())
             // Set explicitly: admin requests have no current team.
             ->tap(fn (Activity $activity) => $activity->team_id = $team->id)
             ->log($description);

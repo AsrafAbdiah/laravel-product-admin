@@ -33,6 +33,21 @@
 <body class="h-full bg-canvas font-sans text-ink antialiased" x-data="{ sidebarOpen: false }" @keydown.escape.window="sidebarOpen = false">
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2">Skip to content</a>
 
+    {{-- A platform admin is "logged in as" this user: always visible, with a way out --}}
+    @if ($impersonating = app(\App\Services\Impersonation::class)->details(request()))
+        <div class="fixed inset-x-0 bottom-0 z-50 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 bg-accent px-4 py-2 text-sm text-white shadow-lg lg:left-64" role="status">
+            <span>
+                <x-ui.icon name="eye" class="-mt-0.5 mr-1 inline h-4 w-4" />
+                Viewing <span class="font-semibold">{{ $impersonating['team']?->name }}</span> as <span class="font-semibold">{{ $user->name }}</span>
+                · {{ max(1, (int) ceil(now()->diffInSeconds($impersonating['ends_at']) / 60)) }} min left
+            </span>
+            <form method="POST" action="{{ route('impersonation.stop') }}">
+                @csrf
+                <button type="submit" class="rounded-md bg-white/15 px-2.5 py-1 font-medium hover:bg-white/25">Stop viewing</button>
+            </form>
+        </div>
+    @endif
+
     {{-- Mobile overlay --}}
     <div x-show="sidebarOpen" x-cloak x-transition.opacity class="fixed inset-0 z-30 bg-black/40 lg:hidden" @click="sidebarOpen = false"></div>
 
