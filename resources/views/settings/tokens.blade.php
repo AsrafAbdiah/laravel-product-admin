@@ -23,7 +23,7 @@
         <x-ui.card title="Create a token">
             <form method="POST" action="{{ route('settings.tokens.store') }}" class="space-y-5">
                 @csrf
-                <x-ui.field label="Name" for="token-name" name="name" hint="Something to recognise it by, e.g. &quot;Stock sync script&quot;.">
+                <x-ui.field label="Name" for="token-name" name="name" hint="Something to recognise it by, e.g. “Stock sync script”.">
                     <x-ui.input name="name" id="token-name" type="text" :value="old('name')" required maxlength="100" />
                 </x-ui.field>
 
