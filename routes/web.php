@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AccountController;
 use App\Http\Controllers\Admin\OverviewController;
+use App\Http\Controllers\Admin\ShopActionController;
 use App\Http\Controllers\Admin\ShopController as AdminShopController;
 use App\Http\Controllers\Web\ActivityController;
 use App\Http\Controllers\Web\CategoryController;
@@ -38,6 +39,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'verified'])->group(
         Route::get('/', OverviewController::class)->name('overview');
         Route::get('/shops', [AdminShopController::class, 'index'])->name('shops.index');
         Route::get('/shops/{team}', [AdminShopController::class, 'show'])->name('shops.show');
+        Route::put('/shops/{team}/plan', [ShopActionController::class, 'updatePlan'])->name('shops.plan');
+        Route::post('/shops/{team}/suspension', [ShopActionController::class, 'suspend'])->name('shops.suspend');
+        Route::delete('/shops/{team}/suspension', [ShopActionController::class, 'unsuspend'])->name('shops.unsuspend');
     });
 });
 

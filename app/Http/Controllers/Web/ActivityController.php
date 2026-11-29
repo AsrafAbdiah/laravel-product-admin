@@ -17,6 +17,7 @@ class ActivityController extends Controller
         'products' => 'Products',
         'categories' => 'Categories',
         'team' => 'Team',
+        'platform' => 'BandarOS support',
     ];
 
     public function index(Request $request, CurrentTeam $currentTeam): View

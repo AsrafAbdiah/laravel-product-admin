@@ -41,6 +41,21 @@ class SetCurrentTeam
             // filtered, so a user with no team is not let in at all.
             abort_if($team === null, Response::HTTP_FORBIDDEN, 'You are not a member of any team.');
 
+            // A suspended shop can't be used: move to another shop the user
+            // belongs to, or explain why they can't get in.
+            if ($team->isSuspended()) {
+                $active = $user->teams()->whereNull('suspended_at')->orderBy('teams.id')->first();
+
+                if (! $active) {
+                    abort_if($request->expectsJson(), Response::HTTP_FORBIDDEN, 'This shop is suspended.');
+
+                    return response()->view('errors.shop-suspended', ['team' => $team], Response::HTTP_FORBIDDEN);
+                }
+
+                $user->switchTeam($active);
+                $team = $active;
+            }
+
             $this->currentTeam->set($team);
 
             // Roles and permissions are per team. Drop any that were loaded on

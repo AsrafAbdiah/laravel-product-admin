@@ -116,6 +116,10 @@ class TeamController extends Controller
     {
         abort_unless($request->user()->belongsToTeam($team), 404);
 
+        if ($team->isSuspended()) {
+            return back()->with('error', "{$team->name} is suspended, so you can't switch to it.");
+        }
+
         $request->user()->switchTeam($team);
 
         return redirect()->route('dashboard')->with('success', "Switched to {$team->name}.");

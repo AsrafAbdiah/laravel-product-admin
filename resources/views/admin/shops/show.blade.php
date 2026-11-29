@@ -76,6 +76,43 @@
                         <dd class="font-medium tabular-nums">{{ $team->invitations_count }}</dd>
                     </div>
                 </dl>
+
+                {{-- Change the plan (logged to the shop's audit log) --}}
+                <form method="POST" action="{{ route('admin.shops.plan', $team) }}" class="mt-5 flex gap-2 border-t border-line pt-4">
+                    @csrf
+                    @method('PUT')
+                    <label for="plan" class="sr-only">Plan</label>
+                    <x-ui.select name="plan" id="plan" class="py-1.5">
+                        @foreach ($plans as $key => $plan)
+                            <option value="{{ $key }}" @selected($team->plan === $key)>{{ $plan['name'] }}</option>
+                        @endforeach
+                    </x-ui.select>
+                    <x-ui.button type="submit" variant="secondary" size="sm">Change plan</x-ui.button>
+                </form>
+            </x-ui.card>
+
+            {{-- Suspend or reinstate --}}
+            <x-ui.card title="Access">
+                @if ($team->isSuspended())
+                    <p class="text-sm text-ink-muted">Members can't use this shop, on the web or through the API, until the suspension is lifted.</p>
+                    <form method="POST" action="{{ route('admin.shops.unsuspend', $team) }}" class="mt-4">
+                        @csrf
+                        @method('DELETE')
+                        <x-ui.button type="submit">Lift suspension</x-ui.button>
+                    </form>
+                @else
+                    <p class="text-sm text-ink-muted">Suspending blocks every member from this shop, on the web and through the API. Nothing is deleted.</p>
+                    <form method="POST" action="{{ route('admin.shops.suspend', $team) }}" class="mt-4 space-y-3"
+                          data-confirm="Members of {{ $team->name }} won't be able to use it until you lift the suspension."
+                          data-confirm-title="Suspend this shop?" data-confirm-label="Suspend">
+                        @csrf
+                        <x-ui.field label="Reason (shown to the shop's members)" for="reason" name="reason">
+                            <x-ui.input name="reason" id="reason" required maxlength="255" placeholder="e.g. Unpaid invoice"
+                                        :value="old('reason')" :invalid="$errors->has('reason')" />
+                        </x-ui.field>
+                        <x-ui.button type="submit" variant="danger">Suspend shop</x-ui.button>
+                    </form>
+                @endif
             </x-ui.card>
         </div>
     </div>
