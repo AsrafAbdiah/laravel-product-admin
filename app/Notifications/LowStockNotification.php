@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\Product;
+use App\Support\Markdown;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -33,8 +34,8 @@ class LowStockNotification extends Notification implements ShouldQueue
         return (new MailMessage)
             ->subject("Low stock: {$this->product->name}")
             ->line($stock === 0
-                ? "**{$this->product->name}** is out of stock."
-                : "**{$this->product->name}** is running low: only {$stock} left.")
+                ? '**'.Markdown::escape($this->product->name).'** is out of stock.'
+                : '**'.Markdown::escape($this->product->name)."** is running low: only {$stock} left.")
             ->action('View product', route('products.show', $this->product))
             ->line('You get this email because you manage this shop on '.config('app.name').'.');
     }

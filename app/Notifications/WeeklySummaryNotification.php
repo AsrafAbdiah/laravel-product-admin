@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\Team;
+use App\Support\Markdown;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -30,8 +31,8 @@ class WeeklySummaryNotification extends Notification implements ShouldQueue
     {
         $message = (new MailMessage)
             ->subject("Your weekly stock summary: {$this->team->name}")
-            ->greeting("Hello {$notifiable->name},")
-            ->line("Here's where **{$this->team->name}** stands this week:")
+            ->greeting('Hello '.Markdown::escape($notifiable->name).',')
+            ->line("Here's where **".Markdown::escape($this->team->name).'** stands this week:')
             ->line("- Products: {$this->totals['products']} ({$this->totals['enabled']} enabled)")
             ->line('- Inventory value: RM '.number_format((float) $this->totals['inventory_value'], 2))
             ->line("- Running low: {$this->totals['low_stock']}");
@@ -39,7 +40,7 @@ class WeeklySummaryNotification extends Notification implements ShouldQueue
         if ($this->lowStock) {
             $message->line('**Restock soon:**');
             foreach ($this->lowStock as $product) {
-                $message->line("- {$product['name']}: ".($product['stock'] === 0 ? 'out of stock' : "{$product['stock']} left"));
+                $message->line('- '.Markdown::escape($product['name']).': '.($product['stock'] === 0 ? 'out of stock' : "{$product['stock']} left"));
             }
         }
 

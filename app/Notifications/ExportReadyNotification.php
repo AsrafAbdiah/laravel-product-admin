@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\Team;
+use App\Support\Markdown;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -25,7 +26,7 @@ class ExportReadyNotification extends Notification
     {
         return (new MailMessage)
             ->subject('Your product export is ready')
-            ->line("The export of {$this->rows} products from {$this->team->name} is ready.")
+            ->line("The export of {$this->rows} products from ".Markdown::escape($this->team->name).' is ready.')
             ->action('Download', route('exports.download', $this->fileId))
             ->line('The file is kept for '.config('bandaros.keep_exports_for_days').' days.');
     }

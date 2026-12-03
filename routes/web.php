@@ -56,6 +56,13 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'verified'])->group(
 // so this only needs a login, not admin rights.
 Route::post('/impersonation/stop', [ImpersonationController::class, 'destroy'])->middleware('auth')->name('impersonation.stop');
 
+// Invitation links from emails. Outside the "team" group on purpose: someone
+// with no shop yet, or only a suspended one, must still be able to join.
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/invitations/{token}', [InvitationController::class, 'show'])->name('invitations.show');
+    Route::post('/invitations/{token}', [InvitationController::class, 'accept'])->name('invitations.accept');
+});
+
 // Signed-in, verified members of a team. What each person may do on these
 // pages is decided by policies, from their role in the current team.
 Route::middleware(['auth', 'verified', 'team'])->group(function () {
@@ -70,7 +77,7 @@ Route::middleware(['auth', 'verified', 'team'])->group(function () {
     Route::get('/team', [TeamController::class, 'show'])->name('team.show');
     Route::put('/team', [TeamController::class, 'update'])->name('team.update');
     Route::put('/team/plan', [TeamController::class, 'updatePlan'])->name('team.plan.update');
-    Route::post('/team/invitations', [TeamController::class, 'invite'])->name('team.invitations.store');
+    Route::post('/team/invitations', [TeamController::class, 'invite'])->middleware('throttle:invitations')->name('team.invitations.store');
     Route::delete('/team/invitations/{invitation}', [TeamController::class, 'cancelInvitation'])->name('team.invitations.destroy');
     Route::patch('/team/members/{member}', [TeamController::class, 'updateMember'])->name('team.members.update');
     Route::delete('/team/members/{member}', [TeamController::class, 'removeMember'])->name('team.members.destroy');
@@ -83,10 +90,6 @@ Route::middleware(['auth', 'verified', 'team'])->group(function () {
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifications/read-all', [NotificationController::class, 'markAllRead'])->name('notifications.read-all');
     Route::get('/notifications/{id}', [NotificationController::class, 'show'])->whereUuid('id')->name('notifications.show');
-
-    // Invitation links from emails.
-    Route::get('/invitations/{token}', [InvitationController::class, 'show'])->name('invitations.show');
-    Route::post('/invitations/{token}', [InvitationController::class, 'accept'])->name('invitations.accept');
 
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
     Route::post('/onboarding/dismiss', [OnboardingController::class, 'dismiss'])->name('onboarding.dismiss');

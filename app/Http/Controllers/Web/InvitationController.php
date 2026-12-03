@@ -34,6 +34,15 @@ class InvitationController extends Controller
         // Only the person the invitation was sent to can use it.
         abort_unless($this->emailMatches($request, $invitation), 403, 'This invitation was sent to a different email address.');
 
+        // Already a member: don't touch their role (an owner must never be
+        // demoted to the invited role). The invitation is simply used up.
+        if ($request->user()->belongsToTeam($invitation->team)) {
+            $team = $invitation->team;
+            $invitation->delete();
+
+            return redirect()->route('dashboard')->with('success', "You're already a member of {$team->name}.");
+        }
+
         $team = $teams->accept($invitation, $request->user());
 
         return redirect()->route('dashboard')->with('success', "Welcome to {$team->name}!");

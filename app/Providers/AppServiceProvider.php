@@ -41,6 +41,16 @@ class AppServiceProvider extends ServiceProvider
                 ->by($teamId ? "team:{$teamId}" : 'ip:'.$request->ip());
         });
 
+        // Invitation emails go out from our domain: cap them per shop, so
+        // nobody can use BandarOS to send bulk mail.
+        RateLimiter::for('invitations', function (Request $request) {
+            $teamId = $request->user()?->current_team_id;
+
+            return Limit::perHour(20)
+                ->by($teamId ? "team:{$teamId}" : 'ip:'.$request->ip())
+                ->response(fn () => back()->withInput()->with('error', 'Too many invitations sent in the last hour. Try again later.'));
+        });
+
         // The nav shows how many products are in the trash. A view composer
         // keeps that query out of the Blade template itself.
         View::composer('components.layout', function ($view) {

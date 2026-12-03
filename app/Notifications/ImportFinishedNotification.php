@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\Team;
+use App\Support\Markdown;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -31,7 +32,7 @@ class ImportFinishedNotification extends Notification
             ->line($this->summary());
 
         foreach (array_slice($this->result['failed'], 0, 10) as $failure) {
-            $message->line("Row {$failure['row']}: ".implode(' ', $failure['errors']));
+            $message->line("Row {$failure['row']}: ".Markdown::escape(implode(' ', $failure['errors'])));
         }
 
         return $message->action('View products', route('products.index'));
