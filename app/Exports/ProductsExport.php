@@ -3,6 +3,7 @@
 namespace App\Exports;
 
 use App\Models\Product;
+use App\Support\SpreadsheetText;
 use Illuminate\Database\Eloquent\Builder;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
@@ -49,11 +50,12 @@ class ProductsExport implements FromQuery, ShouldAutoSize, WithHeadings, WithMap
      */
     public function map(mixed $row): array
     {
+        // Text typed by users can't become a live formula in Excel (see SpreadsheetText).
         return [
             $row->id,
-            $row->name,
-            $row->category?->name,
-            $row->description,
+            SpreadsheetText::protect($row->name),
+            SpreadsheetText::protect($row->category?->name),
+            SpreadsheetText::protect($row->description),
             $row->price,
             $row->stock,
             $row->enabled ? 'Enabled' : 'Disabled',

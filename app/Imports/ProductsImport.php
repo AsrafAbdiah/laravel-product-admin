@@ -4,6 +4,7 @@ namespace App\Imports;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Support\SpreadsheetText;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 use Maatwebsite\Excel\Concerns\Importable;
@@ -53,7 +54,8 @@ class ProductsImport implements SkipsOnFailure, ToModel, WithChunkReading, WithH
     {
         foreach (['name', 'category', 'description', 'status'] as $key) {
             if (isset($data[$key]) && is_string($data[$key])) {
-                $data[$key] = trim($data[$key]);
+                // Undo the apostrophe our own export adds in front of formula-like text.
+                $data[$key] = SpreadsheetText::unprotect(trim($data[$key]));
             }
         }
 

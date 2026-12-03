@@ -150,6 +150,27 @@ class ImportTest extends TestCase
     }
 
     #[Test]
+    public function formula_like_text_is_exported_as_plain_text_and_imports_back_unchanged(): void
+    {
+        $category = Category::where('name', 'Electronics')->firstOrFail();
+        Product::factory()->for($category)->create(['name' => '=HYPERLINK("https://evil.test","Click")', 'description' => '@SUM(1,2)']);
+        Product::factory()->for($category)->create(['name' => '-50% Sale Cable', 'description' => 'Normal text']);
+
+        $csv = Excel::raw(new ProductsExport(app(ProductService::class)->query()), ExcelFormat::CSV);
+
+        // In the file, the dangerous cells start with an apostrophe, so spreadsheets show them as text.
+        $this->assertStringContainsString('"\'=HYPERLINK(""https://evil.test"",""Click"")"', $csv);
+        $this->assertStringContainsString('"\'@SUM(1,2)"', $csv);
+        $this->assertStringContainsString('"\'-50% Sale Cable"', $csv);
+        $this->assertStringContainsString('"Normal text"', $csv);
+
+        // Importing the export restores the original names.
+        $this->upload(UploadedFile::fake()->createWithContent('export.csv', $csv))->assertOk()->assertJsonPath('failed', []);
+        $this->assertSame(2, Product::where('name', '=HYPERLINK("https://evil.test","Click")')->where('description', '@SUM(1,2)')->count());
+        $this->assertSame(2, Product::where('name', '-50% Sale Cable')->count());
+    }
+
+    #[Test]
     public function csv_files_are_accepted(): void
     {
         $csv = "Name,Category,Description,Price,Stock,Status\nPaperback Notebook,Books,,12.50,30,enabled\n";
