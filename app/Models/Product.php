@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\Activity as TeamActivity;
 use App\Models\Concerns\BelongsToTeam;
 use App\Observers\ProductObserver;
+use App\Support\Like;
 use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
@@ -147,12 +148,12 @@ class Product extends Model
     }
 
     /**
-     * Simple name search when a term is given.
+     * Name search when a term is given; % and _ in it are matched literally.
      */
     #[Scope]
     protected function search(Builder $query, ?string $term): void
     {
-        $query->when($term, fn (Builder $q) => $q->where('name', 'like', '%'.$term.'%'));
+        $query->when($term, fn (Builder $q) => Like::contains($q, $q->qualifyColumn('name'), $term));
     }
 
     /**

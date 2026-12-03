@@ -6,6 +6,7 @@ use App\Models\Activity;
 use App\Models\Product;
 use App\Models\Team;
 use App\Models\User;
+use App\Support\Like;
 use App\Support\Roles;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -94,8 +95,8 @@ class PlatformStats
         return Team::query()
             ->withCount(['users', 'products' => fn (Builder $query) => $query->withoutGlobalScope('team')])
             ->when($search !== '', fn (Builder $query) => $query->where(fn (Builder $query) => $query
-                ->where('name', 'like', "%{$search}%")
-                ->orWhereIn('id', $this->ownerTeamIds()->where('users.email', 'like', "%{$search}%"))))
+                ->where(fn (Builder $query) => Like::contains($query, 'teams.name', $search))
+                ->orWhereIn('id', Like::contains($this->ownerTeamIds(), 'users.email', $search))))
             ->when(in_array($filters['plan'] ?? null, array_keys(config('bandaros.plans')), true),
                 fn (Builder $query) => $query->where('plan', $filters['plan']))
             ->when(($filters['status'] ?? null) === 'suspended', fn (Builder $query) => $query->whereNotNull('suspended_at'))

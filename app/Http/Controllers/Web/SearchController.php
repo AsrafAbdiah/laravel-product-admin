@@ -5,8 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
+use App\Support\Like;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -26,7 +25,7 @@ class SearchController extends Controller
             return response()->json(['products' => [], 'categories' => []]);
         }
 
-        $products = $this->whereNameContains(Product::query(), $term)
+        $products = Like::contains(Product::query(), 'products.name', $term)
             ->with('category:id,name')
             ->orderBy('name')
             ->limit(8)
@@ -39,7 +38,7 @@ class SearchController extends Controller
                 'url' => route('products.show', $product),
             ]);
 
-        $categories = $this->whereNameContains(Category::query(), $term)
+        $categories = Like::contains(Category::query(), 'categories.name', $term)
             ->withCount('products')
             ->orderBy('name')
             ->limit(5)
@@ -52,22 +51,5 @@ class SearchController extends Controller
             ]);
 
         return response()->json(['products' => $products, 'categories' => $categories]);
-    }
-
-    /**
-     * "name contains the term", treating % and _ typed by the user as plain
-     * characters rather than LIKE wildcards. The escape character is given
-     * explicitly because MySQL and SQLite (used by the tests) differ by default.
-     *
-     * @template TModel of Model
-     *
-     * @param  Builder<TModel>  $query
-     * @return Builder<TModel>
-     */
-    private function whereNameContains(Builder $query, string $term): Builder
-    {
-        $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $term);
-
-        return $query->whereRaw($query->qualifyColumn('name').' like ? escape ?', ['%'.$escaped.'%', '!']);
     }
 }
