@@ -29,18 +29,21 @@ class ImportProductsJob implements ShouldQueue
 
     public function handle(ProductService $products, CurrentTeam $currentTeam): void
     {
-        $team = Team::findOrFail($this->teamId);
-        $user = User::findOrFail($this->userId);
-
-        // No request here: set the team (for scoping and new rows) and the
-        // user (so stock history and the audit log say who imported).
-        $currentTeam->set($team);
-        Auth::setUser($user);
-
         try {
+            $team = Team::findOrFail($this->teamId);
+            $user = User::findOrFail($this->userId);
+
+            // No request here: set the team (for scoping and new rows) and the
+            // user (so stock history and the audit log say who imported).
+            $currentTeam->set($team);
+            Auth::setUser($user);
+
             $result = $products->importStoredFile($this->path, 'local', $this->originalName);
         } finally {
+            // Always: the uploaded file is deleted (even if the shop or user
+            // is gone), and the next job on this worker starts as nobody.
             Storage::disk('local')->delete($this->path);
+            Auth::forgetUser();
         }
 
         $user->notify(new ImportFinishedNotification($team, $this->originalName, $result));

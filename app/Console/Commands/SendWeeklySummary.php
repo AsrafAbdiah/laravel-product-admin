@@ -20,7 +20,8 @@ class SendWeeklySummary extends Command
     {
         $sent = 0;
 
-        Team::query()->chunkById(100, function ($teams) use ($dashboard, $currentTeam, &$sent) {
+        // Suspended shops get no email until the suspension is lifted.
+        Team::query()->whereNull('suspended_at')->chunkById(100, function ($teams) use ($dashboard, $currentTeam, &$sent) {
             foreach ($teams as $team) {
                 // Work "inside" each team so the dashboard numbers are its own.
                 $currentTeam->set($team);

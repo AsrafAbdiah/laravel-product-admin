@@ -17,6 +17,7 @@ use App\Notifications\WeeklySummaryNotification;
 use App\Services\ProductService;
 use App\Support\CurrentTeam;
 use App\Support\Roles;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
@@ -172,6 +173,38 @@ class AutomationTest extends TestCase
         Notification::assertSentTo([$this->owner, $admin], WeeklySummaryNotification::class,
             fn ($n) => $n->totals['products'] === 1 && count($n->lowStock) === 1);
         Notification::assertNotSentTo([$staff, $emptyShopOwner], WeeklySummaryNotification::class);
+    }
+
+    #[Test]
+    public function suspended_shops_get_no_weekly_summary(): void
+    {
+        Notification::fake();
+        Product::factory()->create(['stock' => 3]);
+        $this->defaultTeam->forceFill(['suspended_at' => now(), 'suspended_reason' => 'Test'])->save();
+
+        $this->artisan('bandaros:weekly-summary')->assertSuccessful();
+
+        Notification::assertNothingSent();
+    }
+
+    #[Test]
+    public function an_import_job_always_removes_the_file_and_forgets_its_user(): void
+    {
+        Storage::fake('local');
+        Storage::disk('local')->put('imports/orphan.csv', "Name,Category,Price,Stock\n");
+
+        // The user who uploaded it was deleted before the worker got to it.
+        $job = new ImportProductsJob($this->defaultTeam->id, 999999, 'imports/orphan.csv', 'orphan.csv');
+
+        try {
+            $job->handle(app(ProductService::class), app(CurrentTeam::class));
+            $this->fail('The job should fail when its user no longer exists.');
+        } catch (ModelNotFoundException) {
+            // Expected.
+        }
+
+        Storage::disk('local')->assertMissing('imports/orphan.csv');
+        $this->assertNull(auth()->user());
     }
 
     #[Test]
