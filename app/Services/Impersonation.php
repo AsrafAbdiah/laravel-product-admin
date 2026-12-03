@@ -31,10 +31,8 @@ class Impersonation
     {
         $this->audit->log($team, 'impersonation_started', "started viewing the shop as {$target->name}", $admin);
 
-        if ($target->current_team_id !== $team->id) {
-            $target->switchTeam($team);
-        }
-
+        // The shop being viewed is kept in this session only (see teamId()),
+        // so the user's own "current shop" isn't changed behind their back.
         Auth::guard('web')->login($target);
 
         // A fresh session id, and the admin's recent password check doesn't
@@ -84,6 +82,15 @@ class Impersonation
     public function active(Request $request): bool
     {
         return $request->hasSession() && $request->session()->has(self::ADMIN);
+    }
+
+    /**
+     * The shop being viewed in this "log in as" session, or null when none.
+     * SetCurrentTeam uses it instead of the user's saved current shop.
+     */
+    public function teamId(Request $request): ?int
+    {
+        return $this->active($request) ? (int) $request->session()->get(self::TEAM) : null;
     }
 
     public function expired(Request $request): bool

@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Impersonation;
 use App\Support\CurrentTeam;
 use Closure;
 use Illuminate\Http\Request;
@@ -9,7 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class SetCurrentTeam
 {
-    public function __construct(private CurrentTeam $currentTeam) {}
+    public function __construct(private CurrentTeam $currentTeam, private Impersonation $impersonation) {}
 
     /**
      * Work out which team this request belongs to. Runs after the auth
@@ -20,7 +21,12 @@ class SetCurrentTeam
         $user = $request->user();
 
         if ($user) {
-            $team = $user->currentTeam;
+            // During "log in as", the shop being viewed comes from the session,
+            // not from the user's saved current shop (which stays untouched).
+            $viewingTeamId = $this->impersonation->teamId($request);
+            $team = $viewingTeamId
+                ? $user->teams()->whereKey($viewingTeamId)->first()
+                : $user->currentTeam;
 
             // If the user has no current team, or was removed from it,
             // fall back to the first team they still belong to.

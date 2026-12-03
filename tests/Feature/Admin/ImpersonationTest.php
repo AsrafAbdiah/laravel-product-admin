@@ -3,6 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Models\Activity;
+use App\Models\Team;
 use App\Models\User;
 use App\Support\Roles;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -150,6 +151,26 @@ class ImpersonationTest extends TestCase
 
         $this->assertAuthenticatedAs($this->admin);
         $this->assertSame([], $this->platformLog());
+    }
+
+    #[Test]
+    public function viewing_a_shop_never_changes_the_users_own_current_shop(): void
+    {
+        // Siti is also in another shop, and that's the one she was last using.
+        $herOtherShop = Team::factory()->create(['name' => 'Her Other Shop']);
+        $this->siti->teams()->attach($herOtherShop);
+        $this->siti->setTeamRole($herOtherShop, Roles::OWNER);
+        $this->siti->switchTeam($herOtherShop);
+
+        $this->startViewing();
+
+        // The admin sees the shop they chose (the test shop)...
+        $this->get('/dashboard')->assertOk()->assertSee($this->defaultTeam->name);
+        // ...but Siti's own choice is untouched, during and after.
+        $this->assertSame($herOtherShop->id, $this->siti->fresh()->current_team_id);
+
+        $this->post(route('impersonation.stop'));
+        $this->assertSame($herOtherShop->id, $this->siti->fresh()->current_team_id);
     }
 
     #[Test]
