@@ -41,7 +41,7 @@ Each shop (team) gets its own products, categories, stock history and members, f
 
 - **Inventory:** products with images, categories, search, filters and sorting; trash with restore; stock history; Excel/CSV import and export
 - **Teams and roles:** sign up creates your shop; invite members by email; Owner, Admin, Staff and Viewer roles (spatie/laravel-permission in teams mode); switch between shops
-- **Security:** two-factor login, email verification, password reset (Fortify); nonce-based Content-Security-Policy and security headers; session management; per-team API rate limits; audit log of every change
+- **Security:** two-factor login, email verification, password reset (Fortify); nonce-based Content-Security-Policy and security headers; session management; per-team API rate limits; audit log of every change; expiring API tokens, revoked on password change; spreadsheet exports protected against formula injection; user text escaped in emails
 - **Automation:** low-stock alerts (in-app and email), background imports and exports, weekly stock summary email, scheduled clean-up
 - **Plans:** Free (100 products, 2 members, no import) and Pro (unlimited); payments not connected yet
 - **REST API** with Sanctum tokens (read-only or read-write), documented with Swagger at `/api/documentation`
@@ -89,7 +89,9 @@ For background work and scheduled tasks, also run `php artisan queue:work` and `
 
 ## API
 
-Log in with `POST /api/login` (or create a token under Account settings > API tokens) and send `Authorization: Bearer <token>`. Requests act on your current shop. Read-only tokens get 403 on anything that changes data. Full interactive docs are at `/api/documentation`.
+Log in with `POST /api/login` (or create a token under Account settings > API tokens) and send `Authorization: Bearer <token>`. Accounts with two-factor login must also send `code` (the 6-digit code, or a recovery code), and the email address must be verified. Requests act on your current shop. Read-only tokens get 403 on anything that changes data.
+
+Tokens expire: login tokens after 30 days, personal tokens after 30 days, 90 days or a year (your choice). Changing or resetting your password revokes all of them. Full interactive docs are at `/api/documentation`.
 
 ## How it works
 
@@ -98,7 +100,7 @@ Log in with `POST /api/login` (or create a token under Account settings > API to
 - **Stock history:** a model observer records every stock change; Laravel `Context` labels imports.
 - **Audit log:** spatie/laravel-activitylog, scoped per team.
 - **Platform admin:** `/admin` deliberately skips the `team` middleware so it can see every shop, and has its own gate instead: anyone who isn't a platform admin gets a 404, and two-factor login is required unless `BANDAROS_ADMIN_REQUIRES_2FA=false` (as in the local demo). Make an admin with `php artisan bandaros:make-admin you@example.com`. "Log in as" asks for the admin's password again, shows a banner, ends by itself after 30 minutes, blocks password, 2FA and API-token changes, and is written to the shop's own audit log so its owner can see it. Members of a suspended shop are blocked on the web and the API.
-- **Tests:** 245 PHPUnit tests, including tenant-isolation and role-matrix suites. Pint and Larastan (level 5) run in CI (`.github/workflows/ci.yml`).
+- **Tests:** 270 PHPUnit tests, including tenant-isolation and role-matrix suites. Pint and Larastan (level 5) run in CI (`.github/workflows/ci.yml`).
 
 ```bash
 php artisan test
