@@ -22,6 +22,8 @@ class LoginRequest extends FormRequest
         return [
             'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
+            // Only for accounts with two-factor login on: a 6-digit code or a recovery code.
+            'code' => ['nullable', 'string', 'max:64'],
         ];
     }
 }

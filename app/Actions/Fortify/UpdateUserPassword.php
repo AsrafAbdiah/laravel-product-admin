@@ -31,5 +31,9 @@ class UpdateUserPassword implements UpdatesUserPasswords
         $user->forceFill([
             'password' => Hash::make($input['password']),
         ])->save();
+
+        // A new password should lock out anyone who had the old one,
+        // including through API tokens they may have created.
+        $user->tokens()->delete();
     }
 }

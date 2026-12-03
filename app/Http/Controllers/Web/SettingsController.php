@@ -18,6 +18,11 @@ use Illuminate\View\View;
  */
 class SettingsController extends Controller
 {
+    /**
+     * How long a personal API token may live, in days (the middle one is the default).
+     */
+    public const TOKEN_LIFETIMES = [30, 90, 365];
+
     public function profile(Request $request): View
     {
         return view('settings.profile', [
@@ -81,13 +86,15 @@ class SettingsController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:100'],
             'access' => ['required', Rule::in(['read', 'write'])],
+            'expires_in_days' => ['required', 'integer', Rule::in(self::TOKEN_LIFETIMES)],
         ]);
 
         $abilities = $data['access'] === 'write'
             ? [EnsureTokenCanAct::READ, EnsureTokenCanAct::WRITE]
             : [EnsureTokenCanAct::READ];
 
-        $token = $request->user()->createToken($data['name'], $abilities);
+        // Every token expires: a forgotten token in an old script can't be used forever.
+        $token = $request->user()->createToken($data['name'], $abilities, now()->addDays((int) $data['expires_in_days']));
 
         return redirect()->route('settings.tokens')
             ->with('plainToken', $token->plainTextToken)

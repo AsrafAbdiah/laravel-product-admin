@@ -28,5 +28,9 @@ class ResetUserPassword implements ResetsUserPasswords
         $user->forceFill([
             'password' => Hash::make($input['password']),
         ])->save();
+
+        // A reset usually means the old password may be known to someone
+        // else: revoke every API token made while it was in use.
+        $user->tokens()->delete();
     }
 }

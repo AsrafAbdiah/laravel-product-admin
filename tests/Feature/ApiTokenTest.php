@@ -21,7 +21,7 @@ class ApiTokenTest extends TestCase
     private function createToken(User $user, string $access): string
     {
         $this->actingAs($user)
-            ->post('/settings/tokens', ['name' => "My {$access} token", 'access' => $access])
+            ->post('/settings/tokens', ['name' => "My {$access} token", 'access' => $access, 'expires_in_days' => 90])
             ->assertRedirect(route('settings.tokens'))
             ->assertSessionHas('plainToken');
 

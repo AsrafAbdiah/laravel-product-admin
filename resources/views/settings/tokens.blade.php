@@ -43,6 +43,14 @@
                     @error('access') <p class="mt-1.5 text-sm text-danger">{{ $message }}</p> @enderror
                 </fieldset>
 
+                <x-ui.field label="Expires after" for="token-expiry" name="expires_in_days" hint="You can always revoke it sooner. Changing your password revokes every token.">
+                    <x-ui.select name="expires_in_days" id="token-expiry" class="max-w-48">
+                        @foreach (\App\Http\Controllers\Web\SettingsController::TOKEN_LIFETIMES as $days)
+                            <option value="{{ $days }}" @selected((int) old('expires_in_days', 90) === $days)>{{ $days === 365 ? '1 year' : $days.' days' }}</option>
+                        @endforeach
+                    </x-ui.select>
+                </x-ui.field>
+
                 <div class="flex justify-end">
                     <x-ui.button type="submit">Create token</x-ui.button>
                 </div>
@@ -60,7 +68,14 @@
                                 <p class="truncate font-medium">{{ $token->name }}</p>
                                 <p class="text-xs text-ink-muted">
                                     Created {{ $token->created_at->diffForHumans() }} ·
-                                    {{ $token->last_used_at ? 'last used '.$token->last_used_at->diffForHumans() : 'never used' }}
+                                    {{ $token->last_used_at ? 'last used '.$token->last_used_at->diffForHumans() : 'never used' }} ·
+                                    @if (! $token->expires_at)
+                                        no expiry
+                                    @elseif ($token->expires_at->isPast())
+                                        <span class="text-danger">expired</span>
+                                    @else
+                                        expires {{ $token->expires_at->format('j M Y') }}
+                                    @endif
                                 </p>
                             </div>
                             @if (in_array('*', $token->abilities, true))
