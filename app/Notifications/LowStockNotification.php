@@ -36,7 +36,7 @@ class LowStockNotification extends Notification implements ShouldQueue
             ->line($stock === 0
                 ? '**'.Markdown::escape($this->product->name).'** is out of stock.'
                 : '**'.Markdown::escape($this->product->name)."** is running low: only {$stock} left.")
-            ->action('View product', route('products.show', $this->product))
+            ->action('View product', $this->id ? route('notifications.show', $this->id) : route('products.show', $this->product))
             ->line('You get this email because you manage this shop on '.config('app.name').'.');
     }
 

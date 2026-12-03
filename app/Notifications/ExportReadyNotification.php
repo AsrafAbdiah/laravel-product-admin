@@ -27,7 +27,7 @@ class ExportReadyNotification extends Notification
         return (new MailMessage)
             ->subject('Your product export is ready')
             ->line("The export of {$this->rows} products from ".Markdown::escape($this->team->name).' is ready.')
-            ->action('Download', route('exports.download', $this->fileId))
+            ->action('Download', $this->id ? route('notifications.show', $this->id) : route('exports.download', $this->fileId))
             ->line('The file is kept for '.config('bandaros.keep_exports_for_days').' days.');
     }
 

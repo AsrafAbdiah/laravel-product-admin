@@ -35,7 +35,7 @@ class ImportFinishedNotification extends Notification
             $message->line("Row {$failure['row']}: ".Markdown::escape(implode(' ', $failure['errors'])));
         }
 
-        return $message->action('View products', route('products.index'));
+        return $message->action('View products', $this->id ? route('notifications.show', $this->id) : route('products.index'));
     }
 
     /**

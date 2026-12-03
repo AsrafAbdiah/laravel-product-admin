@@ -35,7 +35,12 @@
                                 @if (! empty($notification->data['body']))
                                     <span class="block text-sm text-ink-muted">{{ $notification->data['body'] }}</span>
                                 @endif
-                                <span class="mt-0.5 block text-xs text-ink-subtle">{{ $notification->created_at->diffForHumans() }}</span>
+                                <span class="mt-0.5 block text-xs text-ink-subtle">
+                                    {{ $notification->created_at->diffForHumans() }}
+                                    @if ($shop = $teamNames[$notification->data['team_id'] ?? null] ?? null)
+                                        · {{ $shop }}
+                                    @endif
+                                </span>
                             </span>
                             @if ($notification->unread())
                                 <span class="mt-2 h-2 w-2 shrink-0 rounded-full bg-brand" aria-label="Unread"></span>
