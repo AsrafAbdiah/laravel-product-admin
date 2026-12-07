@@ -90,7 +90,8 @@
                             <p class="truncate text-xs text-ink-muted">{{ $member->email }}</p>
                         </div>
 
-                        @can('changeMember', [$team, $member])
+                        {{-- The rule of TeamPolicy::changeMember, from roles already loaded: asking the policy would query for every member. The server still checks it. --}}
+                        @if ($canManage && $member->isNot(auth()->user()) && $role !== Roles::OWNER)
                             {{-- Saved with a button, not on change: arrowing through the list by keyboard must not change someone's role --}}
                             <form method="POST" action="{{ route('team.members.update', $member) }}" class="flex items-center gap-2" autocomplete="off" x-data="{ changed: false }">
                                 @csrf
@@ -113,7 +114,7 @@
                             </form>
                         @else
                             <x-ui.badge :tone="$roleTones[$role] ?? 'neutral'">{{ $role ? ucfirst($role) : 'No role' }}</x-ui.badge>
-                        @endcan
+                        @endif
                     </li>
                 @endforeach
             </ul>

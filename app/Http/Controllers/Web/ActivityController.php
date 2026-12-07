@@ -31,6 +31,8 @@ class ActivityController extends Controller
         $activities = Activity::query()
             ->with('causer:id,name')
             ->when($area, fn ($query) => $query->where('log_name', $area))
+            // Newest first. By date before id, so the (team_id, created_at) index does the sorting.
+            ->latest()
             ->latest('id')
             ->paginate(30)
             ->withQueryString();

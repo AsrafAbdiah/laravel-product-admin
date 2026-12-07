@@ -7,7 +7,7 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
 <head>
-    @include('partials.head', ['title' => $title])
+    @include('partials.head', ['title' => $title, 'fonts' => ['plus-jakarta-sans', 'instrument-serif', 'jetbrains-mono']])
 
     <meta name="description" content="{{ $description }}">
     <link rel="canonical" href="{{ url()->current() }}">

@@ -54,7 +54,7 @@ class AppServiceProvider extends ServiceProvider
         // The nav shows how many products are in the trash. A view composer
         // keeps that query out of the Blade template itself.
         View::composer('components.layout', function ($view) {
-            $view->with('trashCount', auth()->check() ? Product::onlyTrashed()->count() : 0);
+            $view->with('trashCount', auth()->user()?->can('viewTrash', Product::class) ? Product::onlyTrashed()->count() : 0);
             $view->with('unreadCount', auth()->check() ? auth()->user()->unreadNotifications()->count() : 0);
         });
     }

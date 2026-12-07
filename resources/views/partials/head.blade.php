@@ -24,5 +24,6 @@
     })();
 </script>
 
-@fonts
+{{-- App pages use two fonts; the website and admin area pass in the headline serif too. --}}
+@fonts($fonts ?? ['plus-jakarta-sans', 'jetbrains-mono'])
 @vite(['resources/css/app.css', 'resources/js/app.js'])

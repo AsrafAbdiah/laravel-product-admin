@@ -13,7 +13,7 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full">
 <head>
-    @include('partials.head', ['title' => $title ? $title.' · Admin' : 'Admin'])
+    @include('partials.head', ['title' => $title ? $title.' · Admin' : 'Admin', 'fonts' => ['plus-jakarta-sans', 'instrument-serif', 'jetbrains-mono']])
 </head>
 <body class="h-full bg-canvas font-sans text-ink antialiased" x-data="{ sidebarOpen: false }" @keydown.escape.window="sidebarOpen = false">
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-3 focus:py-2">Skip to content</a>
