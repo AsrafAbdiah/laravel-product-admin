@@ -101,7 +101,7 @@ Tokens expire: login tokens after 30 days, personal tokens after 30 days, 90 day
 - **Audit log:** spatie/laravel-activitylog, scoped per team.
 - **Photos:** uploading one also saves a 200px WebP copy for lists, turned the right way up using the photo's EXIF data. Run `php artisan bandaros:make-thumbnails` once for photos uploaded before this existed.
 - **Platform admin:** `/admin` deliberately skips the `team` middleware so it can see every shop, and has its own gate instead: anyone who isn't a platform admin gets a 404, and two-factor login is required unless `BANDAROS_ADMIN_REQUIRES_2FA=false` (as in the local demo). Make an admin with `php artisan bandaros:make-admin you@example.com`. "Log in as" asks for the admin's password again, shows a banner, ends by itself after 30 minutes, blocks password, 2FA and API-token changes, and is written to the shop's own audit log so its owner can see it. Members of a suspended shop are blocked on the web and the API.
-- **Tests:** 301 PHPUnit tests, including tenant-isolation and role-matrix suites. Pint and Larastan (level 5) run in CI (`.github/workflows/ci.yml`).
+- **Tests:** 308 PHPUnit tests, including tenant-isolation and role-matrix suites. Pint and Larastan (level 5) run in CI (`.github/workflows/ci.yml`).
 
 ```bash
 php artisan test

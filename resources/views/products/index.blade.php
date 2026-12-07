@@ -19,47 +19,59 @@
         </div>
     @endif
 
-    {{-- Filters --}}
-    <form method="GET" action="{{ route('products.index') }}" class="mb-4 rounded-xl border border-line bg-surface p-4 shadow-xs">
+    {{-- Filters. On a phone everything but the search folds away behind a button, so the products show first. --}}
+    @php $filtersOn = count(array_filter([$filters['category_id'], $filters['status'], $filters['sort'], $filters['low_stock']])); @endphp
+    <form method="GET" action="{{ route('products.index') }}" x-data="{ open: false }" class="mb-4 rounded-xl border border-line bg-surface p-3 shadow-xs sm:p-4">
         <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-6">
-            <div class="relative sm:col-span-2">
-                <x-ui.icon name="search" class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-subtle" />
-                <x-ui.input name="search" type="search" :value="$filters['search']" placeholder="Search by name..." aria-label="Search by name" class="pl-9" />
+            <div class="flex gap-2 sm:col-span-2">
+                <div class="relative min-w-0 flex-1">
+                    <x-ui.icon name="search" class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-subtle" />
+                    <x-ui.input name="search" type="search" :value="$filters['search']" placeholder="Search by name..." aria-label="Search by name" class="pl-9" />
+                </div>
+                <x-ui.button variant="secondary" icon="sliders" class="sm:hidden" aria-controls="product-filters" aria-expanded="false"
+                             x-bind:aria-expanded="open" @click="open = ! open">
+                    Filters
+                    @if ($filtersOn)
+                        <span class="rounded-full bg-brand px-1.5 text-xs font-semibold text-on-brand tabular-nums">{{ $filtersOn }}<span class="sr-only"> in use</span></span>
+                    @endif
+                </x-ui.button>
             </div>
 
-            <x-ui.select name="category_id" aria-label="Category">
-                <option value="">All categories</option>
-                @foreach ($categories as $category)
-                    <option value="{{ $category->id }}" @selected($filters['category_id'] === $category->id)>{{ $category->name }}</option>
-                @endforeach
-            </x-ui.select>
+            <div id="product-filters" class="gap-3 max-sm:hidden sm:contents" :class="{ 'max-sm:hidden': ! open, 'max-sm:grid': open }">
+                <x-ui.select name="category_id" aria-label="Category">
+                    <option value="">All categories</option>
+                    @foreach ($categories as $category)
+                        <option value="{{ $category->id }}" @selected($filters['category_id'] === $category->id)>{{ $category->name }}</option>
+                    @endforeach
+                </x-ui.select>
 
-            <x-ui.select name="status" aria-label="Status">
-                <option value="">All statuses</option>
-                <option value="enabled" @selected($filters['status'] === 'enabled')>Enabled</option>
-                <option value="disabled" @selected($filters['status'] === 'disabled')>Disabled</option>
-            </x-ui.select>
+                <x-ui.select name="status" aria-label="Status">
+                    <option value="">All statuses</option>
+                    <option value="enabled" @selected($filters['status'] === 'enabled')>Enabled</option>
+                    <option value="disabled" @selected($filters['status'] === 'disabled')>Disabled</option>
+                </x-ui.select>
 
-            <x-ui.select name="sort" aria-label="Sort by">
-                <option value="">Newest first</option>
-                <option value="created_at" @selected($filters['sort'] === 'created_at')>Oldest first</option>
-                <option value="name" @selected($filters['sort'] === 'name')>Name A–Z</option>
-                <option value="-name" @selected($filters['sort'] === '-name')>Name Z–A</option>
-                <option value="price" @selected($filters['sort'] === 'price')>Price: low to high</option>
-                <option value="-price" @selected($filters['sort'] === '-price')>Price: high to low</option>
-                <option value="stock" @selected($filters['sort'] === 'stock')>Stock: low to high</option>
-                <option value="-stock" @selected($filters['sort'] === '-stock')>Stock: high to low</option>
-            </x-ui.select>
+                <x-ui.select name="sort" aria-label="Sort by">
+                    <option value="">Newest first</option>
+                    <option value="created_at" @selected($filters['sort'] === 'created_at')>Oldest first</option>
+                    <option value="name" @selected($filters['sort'] === 'name')>Name A–Z</option>
+                    <option value="-name" @selected($filters['sort'] === '-name')>Name Z–A</option>
+                    <option value="price" @selected($filters['sort'] === 'price')>Price: low to high</option>
+                    <option value="-price" @selected($filters['sort'] === '-price')>Price: high to low</option>
+                    <option value="stock" @selected($filters['sort'] === 'stock')>Stock: low to high</option>
+                    <option value="-stock" @selected($filters['sort'] === '-stock')>Stock: high to low</option>
+                </x-ui.select>
 
-            <div class="flex items-center justify-between gap-2">
-                <label class="flex items-center gap-2 text-sm text-ink-muted">
-                    <input type="checkbox" name="low_stock" value="1" class="h-4 w-4 rounded border-line-strong accent-brand" @checked($filters['low_stock'])>
-                    Low stock
-                </label>
+                <div class="flex items-center justify-between gap-2">
+                    <label class="flex items-center gap-2 text-sm text-ink-muted">
+                        <input type="checkbox" name="low_stock" value="1" class="h-4 w-4 rounded border-line-strong accent-brand" @checked($filters['low_stock'])>
+                        Low stock
+                    </label>
+                </div>
             </div>
         </div>
 
-        <div class="mt-3 flex justify-end gap-2">
+        <div class="mt-3 flex justify-end gap-2 max-sm:hidden" :class="{ 'max-sm:hidden': ! open }">
             <x-ui.button variant="ghost" :href="route('products.index')">Reset</x-ui.button>
             <x-ui.button type="submit" variant="secondary">Apply filters</x-ui.button>
         </div>

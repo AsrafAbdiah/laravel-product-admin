@@ -77,4 +77,16 @@ class AccessibilityTest extends TestCase
             ->assertSee('Clear filters')
             ->assertDontSee('No products yet');
     }
+
+    #[Test]
+    public function the_phone_filter_button_says_how_many_filters_are_in_use(): void
+    {
+        $this->actingAs($this->owner)->get('/products?search=mug')
+            ->assertSee('aria-controls="product-filters"', false)
+            ->assertSee('id="product-filters"', false)
+            ->assertDontSee('in use');
+
+        $this->actingAs($this->owner)->get('/products?low_stock=1&sort=name')
+            ->assertSee('2<span class="sr-only"> in use</span>', false);
+    }
 }
