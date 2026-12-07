@@ -14,6 +14,7 @@ use App\Http\Resources\StockMovementResource;
 use App\Models\Product;
 use App\Services\ProductService;
 use App\Support\CurrentTeam;
+use App\Support\LocalTime;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Maatwebsite\Excel\Facades\Excel;
@@ -213,7 +214,7 @@ class ProductController extends Controller
             return response()->json(['message' => 'The export is being prepared. You will be notified when it is ready to download.'], 202);
         }
 
-        $fileName = 'products-'.now()->format('Ymd-His').'.xlsx';
+        $fileName = 'products-'.LocalTime::now()->format('Ymd-His').'.xlsx';
 
         return Excel::download(new ProductsExport($this->products->query($request->filters())), $fileName);
     }

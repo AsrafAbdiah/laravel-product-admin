@@ -3,6 +3,7 @@
 namespace App\Exports;
 
 use App\Models\Product;
+use App\Support\LocalTime;
 use App\Support\SpreadsheetText;
 use Illuminate\Database\Eloquent\Builder;
 use Maatwebsite\Excel\Concerns\Exportable;
@@ -59,7 +60,7 @@ class ProductsExport implements FromQuery, ShouldAutoSize, WithHeadings, WithMap
             $row->price,
             $row->stock,
             $row->enabled ? 'Enabled' : 'Disabled',
-            $row->created_at?->format('Y-m-d H:i'),
+            LocalTime::of($row->created_at)?->format('Y-m-d H:i'),
         ];
     }
 }

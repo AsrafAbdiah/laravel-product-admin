@@ -64,7 +64,7 @@ php artisan l5-swagger:generate
 php artisan serve
 ```
 
-For background work and scheduled tasks, also run `php artisan queue:work` and `php artisan schedule:work`. Emails go to `storage/logs/laravel.log` locally.
+For background work and scheduled tasks, also run `php artisan queue:work` and `php artisan schedule:work`. Emails go to `storage/logs/laravel.log` locally. Dates are stored in UTC and shown in Malaysian time; set `BANDAROS_TIMEZONE` for another time zone.
 
 ### Demo accounts (password: `password`)
 

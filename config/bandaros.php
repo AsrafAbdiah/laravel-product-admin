@@ -4,6 +4,18 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Time zone
+    |--------------------------------------------------------------------------
+    |
+    | What people see dates and times in (App\Support\LocalTime), and what
+    | scheduled tasks run on. The database and the API stay in UTC.
+    |
+    */
+
+    'timezone' => env('BANDAROS_TIMEZONE', 'Asia/Kuala_Lumpur'),
+
+    /*
+    |--------------------------------------------------------------------------
     | API rate limit
     |--------------------------------------------------------------------------
     |

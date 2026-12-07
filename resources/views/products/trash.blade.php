@@ -1,3 +1,5 @@
+@use('App\Support\LocalTime')
+
 <x-layout title="Trash">
     <x-ui.page-header title="Trash" :description="$products->total().' deleted product(s). Restore them, or delete them forever.'" />
 
@@ -24,7 +26,7 @@
                             <p class="truncate font-medium">{{ $product->name }}</p>
                             <p class="truncate text-xs text-ink-muted">
                                 {{ $product->category?->name }} · RM {{ number_format($product->price, 2) }} · {{ $product->stock }} in stock ·
-                                <span title="{{ $product->deleted_at->format('d M Y, H:i') }}">deleted {{ $product->deleted_at->diffForHumans() }}</span>
+                                <span title="{{ LocalTime::of($product->deleted_at)->format('d M Y, H:i') }}">deleted {{ $product->deleted_at->diffForHumans() }}</span>
                             </p>
                         </div>
                         <div class="flex gap-2">

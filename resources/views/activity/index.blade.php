@@ -1,3 +1,5 @@
+@use('App\Support\LocalTime')
+
 @php
     // How to show a logged value: money, yes/no, or plain text.
     $show = function (string $field, mixed $value): string {
@@ -49,7 +51,7 @@
                                 </ul>
                             @endif
 
-                            <p class="mt-1 text-xs text-ink-subtle" title="{{ $activity->created_at->format('d M Y, H:i') }}">
+                            <p class="mt-1 text-xs text-ink-subtle" title="{{ LocalTime::of($activity->created_at)->format('d M Y, H:i') }}">
                                 {{ $activity->created_at->diffForHumans() }} · {{ $areas[$activity->log_name] ?? ucfirst($activity->log_name) }}
                             </p>
                         </div>

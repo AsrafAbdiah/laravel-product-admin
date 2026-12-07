@@ -1,3 +1,5 @@
+@use('App\Support\LocalTime')
+
 <x-layout title="Dashboard">
     <x-ui.page-header title="Dashboard" description="Overview of your catalogue and stock.">
         <x-slot:actions>
@@ -146,7 +148,7 @@
                     <tbody class="divide-y divide-line">
                         @foreach ($movements as $movement)
                             <tr>
-                                <td class="px-5 py-3 whitespace-nowrap text-ink-muted" title="{{ $movement->created_at->format('d M Y, H:i') }}">{{ $movement->created_at->diffForHumans() }}</td>
+                                <td class="px-5 py-3 whitespace-nowrap text-ink-muted" title="{{ LocalTime::of($movement->created_at)->format('d M Y, H:i') }}">{{ $movement->created_at->diffForHumans() }}</td>
                                 <td class="px-5 py-3">
                                     @if ($movement->product && ! $movement->product->trashed())
                                         <a href="{{ route('products.show', $movement->product) }}" class="font-medium hover:text-brand">{{ $movement->product->name }}</a>

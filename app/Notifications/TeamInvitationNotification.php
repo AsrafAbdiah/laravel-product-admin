@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\TeamInvitation;
+use App\Support\LocalTime;
 use App\Support\Markdown;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -36,6 +37,6 @@ class TeamInvitationNotification extends Notification
             ->line(Markdown::escape($inviter).' has invited you to join **'.Markdown::escape($team->name)."** as **{$this->invitation->role}**.")
             ->action('Accept invitation', route('invitations.show', $this->token))
             ->line('Log in or create an account with this email address ('.Markdown::escape($this->invitation->email).') to accept.')
-            ->line('This invitation expires on '.$this->invitation->expires_at->format('j M Y').'.');
+            ->line('This invitation expires on '.LocalTime::of($this->invitation->expires_at)->format('j M Y').'.');
     }
 }

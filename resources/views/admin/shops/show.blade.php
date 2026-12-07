@@ -1,6 +1,8 @@
+@use('App\Support\LocalTime')
+
 <x-admin-layout :title="$team->name">
     <x-ui.page-header :title="$team->name" :back="route('admin.shops.index')" backLabel="Shops"
-                      :description="'Created '.$team->created_at->format('j M Y').' · '.$members->count().' '.\Illuminate\Support\Str::plural('member', $members->count())" />
+                      :description="'Created '.LocalTime::of($team->created_at)->format('j M Y').' · '.$members->count().' '.\Illuminate\Support\Str::plural('member', $members->count())" />
 
     @if ($team->isSuspended())
         <div class="mb-6 flex gap-3 rounded-xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm">

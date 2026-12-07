@@ -1,3 +1,5 @@
+@use('App\Support\LocalTime')
+
 <x-layout :title="$product->name">
     <div class="mx-auto max-w-4xl">
         <x-ui.page-header :title="$product->name" :description="$product->category?->name" :back="route('products.index')" back-label="Products">
@@ -28,8 +30,8 @@
                         'Stock' => null,
                         'Category' => null,
                         'Description' => $product->description ?: '—',
-                        'Created' => $product->created_at?->format('d M Y, H:i'),
-                        'Last updated' => $product->updated_at?->format('d M Y, H:i'),
+                        'Created' => LocalTime::of($product->created_at)?->format('d M Y, H:i'),
+                        'Last updated' => LocalTime::of($product->updated_at)?->format('d M Y, H:i'),
                     ] as $label => $value)
                         <div class="grid grid-cols-3 gap-4 px-5 py-3.5">
                             <dt class="font-medium text-ink-muted">{{ $label }}</dt>
@@ -66,7 +68,7 @@
                         <tbody class="divide-y divide-line">
                             @foreach ($movements as $movement)
                                 <tr>
-                                    <td class="px-5 py-3 whitespace-nowrap text-ink-muted" title="{{ $movement->created_at->format('d M Y, H:i') }}">
+                                    <td class="px-5 py-3 whitespace-nowrap text-ink-muted" title="{{ LocalTime::of($movement->created_at)->format('d M Y, H:i') }}">
                                         {{ $movement->created_at->diffForHumans() }}
                                     </td>
                                     <td class="px-5 py-3">{{ $movement->user?->name ?? 'System' }}</td>

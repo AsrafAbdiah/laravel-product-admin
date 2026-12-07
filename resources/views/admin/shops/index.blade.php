@@ -1,3 +1,5 @@
+@use('App\Support\LocalTime')
+
 <x-admin-layout title="Shops">
     <x-ui.page-header title="Shops" :description="number_format($shops->total()).' '.\Illuminate\Support\Str::plural('shop', $shops->total()).' found'" />
 
@@ -68,7 +70,7 @@
                                 </td>
                                 <td class="px-5 py-3 text-right tabular-nums">{{ $shop->users_count }}</td>
                                 <td class="px-5 py-3 text-right tabular-nums">{{ number_format($shop->products_count) }}</td>
-                                <td class="px-5 py-3 whitespace-nowrap text-ink-muted">{{ $shop->created_at->format('j M Y') }}</td>
+                                <td class="px-5 py-3 whitespace-nowrap text-ink-muted">{{ LocalTime::of($shop->created_at)->format('j M Y') }}</td>
                             </tr>
                         @endforeach
                     </tbody>

@@ -67,6 +67,9 @@ return [
 
     'timezone' => 'UTC',
 
+    // Scheduled tasks (routes/console.php) run on the shops' time: see config/bandaros.php.
+    'schedule_timezone' => env('BANDAROS_TIMEZONE', 'Asia/Kuala_Lumpur'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Locale Configuration

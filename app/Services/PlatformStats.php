@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\Team;
 use App\Models\User;
 use App\Support\Like;
+use App\Support\LocalTime;
 use App\Support\Roles;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -55,10 +56,11 @@ class PlatformStats
      */
     public function newShopsPerWeek(int $weeks = 8): Collection
     {
-        $start = now()->startOfWeek()->subWeeks($weeks - 1);
-        $counts = Team::where('created_at', '>=', $start)
+        // Weeks start on Monday morning local time; the column is in UTC.
+        $start = LocalTime::now()->startOfWeek()->subWeeks($weeks - 1);
+        $counts = Team::where('created_at', '>=', $start->copy()->utc())
             ->pluck('created_at')
-            ->countBy(fn (Carbon $date) => $date->copy()->startOfWeek()->toDateString());
+            ->countBy(fn (Carbon $date) => LocalTime::of($date)->startOfWeek()->toDateString());
 
         return collect(range(0, $weeks - 1))->map(function (int $i) use ($start, $counts) {
             $week = $start->copy()->addWeeks($i);

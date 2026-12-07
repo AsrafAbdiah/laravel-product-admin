@@ -14,6 +14,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Services\ProductService;
 use App\Support\CurrentTeam;
+use App\Support\LocalTime;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -106,7 +107,7 @@ class ProductController extends Controller
             return back()->with('success', "Your export is being prepared. We'll notify you when it's ready to download.");
         }
 
-        $fileName = 'products-'.now()->format('Ymd-His').'.xlsx';
+        $fileName = 'products-'.LocalTime::now()->format('Ymd-His').'.xlsx';
 
         return Excel::download(new ProductsExport($this->products->query($request->filters())), $fileName);
     }

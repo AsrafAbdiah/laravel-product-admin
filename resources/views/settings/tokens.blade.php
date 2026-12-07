@@ -1,3 +1,5 @@
+@use('App\Support\LocalTime')
+
 <x-layout title="API tokens">
     <div class="mx-auto max-w-3xl space-y-6">
         <div>
@@ -74,7 +76,7 @@
                                     @elseif ($token->expires_at->isPast())
                                         <span class="text-danger">expired</span>
                                     @else
-                                        expires {{ $token->expires_at->format('j M Y') }}
+                                        expires {{ LocalTime::of($token->expires_at)->format('j M Y') }}
                                     @endif
                                 </p>
                             </div>
