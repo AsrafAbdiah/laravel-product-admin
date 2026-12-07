@@ -24,8 +24,8 @@
                         <table class="min-w-full divide-y divide-line text-sm">
                             <thead class="bg-surface-muted text-left text-xs font-semibold tracking-wide text-ink-muted uppercase">
                                 <tr>
-                                    <th class="px-3 py-2">Row</th>
-                                    <th class="px-3 py-2">Problem</th>
+                                    <th scope="col" class="px-3 py-2">Row</th>
+                                    <th scope="col" class="px-3 py-2">Problem</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-line">

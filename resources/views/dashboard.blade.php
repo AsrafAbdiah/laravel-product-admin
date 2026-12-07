@@ -136,11 +136,11 @@
                 <table class="min-w-full divide-y divide-line text-sm">
                     <thead class="bg-surface-muted text-left text-xs font-semibold tracking-wide text-ink-muted uppercase">
                         <tr>
-                            <th class="px-5 py-3">When</th>
-                            <th class="px-5 py-3">Product</th>
-                            <th class="px-5 py-3">By</th>
-                            <th class="px-5 py-3">Reason</th>
-                            <th class="px-5 py-3 text-right">Change</th>
+                            <th scope="col" class="px-5 py-3">When</th>
+                            <th scope="col" class="px-5 py-3">Product</th>
+                            <th scope="col" class="px-5 py-3">By</th>
+                            <th scope="col" class="px-5 py-3">Reason</th>
+                            <th scope="col" class="px-5 py-3 text-right">Change</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-line">

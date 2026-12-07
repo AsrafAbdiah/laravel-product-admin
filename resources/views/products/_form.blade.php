@@ -54,7 +54,7 @@
                    @checked(old('enabled', $product->enabled ?? true))>
             <span>
                 <span class="block text-sm font-medium">Enabled</span>
-                <span class="block text-xs text-ink-muted">Visible to customers. Untick to hide it without deleting.</span>
+                <span class="block text-xs text-ink-muted">Untick for something you've stopped selling but want to keep on record.</span>
             </span>
         </label>
     </x-ui.field>

@@ -91,15 +91,17 @@
                         </div>
 
                         @can('changeMember', [$team, $member])
-                            <form method="POST" action="{{ route('team.members.update', $member) }}" class="flex items-center gap-2">
+                            {{-- Saved with a button, not on change: arrowing through the list by keyboard must not change someone's role --}}
+                            <form method="POST" action="{{ route('team.members.update', $member) }}" class="flex items-center gap-2" autocomplete="off" x-data="{ changed: false }">
                                 @csrf
                                 @method('PATCH')
                                 <x-ui.select name="role" id="role-{{ $member->id }}" aria-label="Role for {{ $member->name }}" class="py-1.5"
-                                             x-data @change="$el.form.requestSubmit()">
+                                             data-current="{{ $role }}" @change="changed = $el.value !== $el.dataset.current">
                                     @foreach (Roles::assignable() as $option)
                                         <option value="{{ $option }}" @selected($role === $option)>{{ ucfirst($option) }}</option>
                                     @endforeach
                                 </x-ui.select>
+                                <x-ui.button type="submit" size="sm" x-show="changed" x-cloak :aria-label="'Save the new role for '.$member->name">Save</x-ui.button>
                                 <noscript><x-ui.button type="submit" size="sm" variant="secondary">Save</x-ui.button></noscript>
                             </form>
                             <form method="POST" action="{{ route('team.members.destroy', $member) }}"
@@ -107,7 +109,7 @@
                                   data-confirm-title="Remove member" data-confirm-label="Remove">
                                 @csrf
                                 @method('DELETE')
-                                <x-ui.button type="submit" variant="ghost" size="sm" class="hover:text-danger">Remove</x-ui.button>
+                                <x-ui.button type="submit" variant="ghost" size="sm" class="hover:text-danger" :aria-label="'Remove '.$member->name">Remove</x-ui.button>
                             </form>
                         @else
                             <x-ui.badge :tone="$roleTones[$role] ?? 'neutral'">{{ $role ? ucfirst($role) : 'No role' }}</x-ui.badge>
@@ -149,7 +151,7 @@
                                 <form method="POST" action="{{ route('team.invitations.destroy', $invitation) }}">
                                     @csrf
                                     @method('DELETE')
-                                    <x-ui.button type="submit" variant="ghost" size="sm">Cancel</x-ui.button>
+                                    <x-ui.button type="submit" variant="ghost" size="sm" :aria-label="'Cancel the invitation to '.$invitation->email">Cancel</x-ui.button>
                                 </form>
                             </li>
                         @endforeach

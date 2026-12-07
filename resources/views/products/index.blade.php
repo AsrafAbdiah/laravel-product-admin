@@ -88,11 +88,17 @@
         @endif
 
         @if ($products->isEmpty())
-            <x-ui.empty-state title="No products found" description="Try different filters, or add your first product.">
-                @can('create', App\Models\Product::class)
-                    <x-ui.button :href="route('products.create')" icon="plus">New product</x-ui.button>
-                @endcan
-            </x-ui.empty-state>
+            @if ($filters['search'] || $filters['category_id'] || $filters['status'] || $filters['low_stock'])
+                <x-ui.empty-state icon="search" title="Nothing matches those filters" description="Try a different search, or clear the filters to see every product.">
+                    <x-ui.button :href="route('products.index')" variant="secondary">Clear filters</x-ui.button>
+                </x-ui.empty-state>
+            @else
+                <x-ui.empty-state title="No products yet" description="Once you add products, you'll see their prices and stock here.">
+                    @can('create', App\Models\Product::class)
+                        <x-ui.button :href="route('products.create')" icon="plus">Add your first product</x-ui.button>
+                    @endcan
+                </x-ui.empty-state>
+            @endif
         @else
             {{-- Table on tablets and up --}}
             <div class="hidden overflow-x-auto md:block">
@@ -100,18 +106,18 @@
                     <thead class="bg-surface-muted text-left text-xs font-semibold tracking-wide text-ink-muted uppercase">
                         <tr>
                             @if ($canBulkDelete)
-                            <th class="w-10 px-4 py-3">
+                            <th scope="col" class="w-10 px-4 py-3">
                                 <input type="checkbox" aria-label="Select all on this page" class="h-4 w-4 rounded accent-brand"
                                        :checked="pageIds.length && selected.length === pageIds.length"
                                        @change="selected = $event.target.checked ? [...pageIds] : []">
                             </th>
                             @endif
-                            <th class="px-4 py-3">Name</th>
-                            <th class="px-4 py-3">Category</th>
-                            <th class="px-4 py-3 text-right">Price (RM)</th>
-                            <th class="px-4 py-3 text-right">Stock</th>
-                            <th class="px-4 py-3">Status</th>
-                            <th class="px-4 py-3 text-right"><span class="sr-only">Actions</span></th>
+                            <th scope="col" class="px-4 py-3">Name</th>
+                            <th scope="col" class="px-4 py-3">Category</th>
+                            <th scope="col" class="px-4 py-3 text-right">Price (RM)</th>
+                            <th scope="col" class="px-4 py-3 text-right">Stock</th>
+                            <th scope="col" class="px-4 py-3">Status</th>
+                            <th scope="col" class="px-4 py-3 text-right"><span class="sr-only">Actions</span></th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-line">
@@ -136,7 +142,7 @@
                                 <td class="px-4 py-3">
                                     <div class="flex justify-end gap-1">
                                         @can('update', $product)
-                                            <x-ui.button variant="ghost" size="sm" :href="route('products.edit', $product)">Edit</x-ui.button>
+                                            <x-ui.button variant="ghost" size="sm" :href="route('products.edit', $product)" :aria-label="'Edit '.$product->name">Edit</x-ui.button>
                                         @endcan
                                         @can('delete', $product)
                                         <form method="POST" action="{{ route('products.destroy', $product) }}"
@@ -144,7 +150,7 @@
                                               data-confirm-title="Move to trash" data-confirm-label="Move to trash">
                                             @csrf
                                             @method('DELETE')
-                                            <x-ui.button type="submit" variant="ghost" size="sm" class="hover:text-danger">Delete</x-ui.button>
+                                            <x-ui.button type="submit" variant="ghost" size="sm" class="hover:text-danger" :aria-label="'Delete '.$product->name">Delete</x-ui.button>
                                         </form>
                                         @endcan
                                     </div>

@@ -14,7 +14,7 @@
              @keydown.escape.prevent.stop="close()"
              @keydown.arrow-down.prevent="move(1)" @keydown.arrow-up.prevent="move(-1)"
              @keydown.enter.prevent="choose()" @keydown.tab.prevent>
-            <div class="flex items-center gap-3 border-b border-line px-4">
+            <div class="flex items-center gap-3 border-b border-line px-4 focus-within:shadow-[inset_0_-2px_0_var(--brand)]">
                 <x-ui.icon name="search" class="h-5 w-5 shrink-0 text-ink-subtle" />
                 <input x-ref="input" x-model="query" type="text" autocomplete="off" spellcheck="false"
                        placeholder="Search products, categories and pages…"

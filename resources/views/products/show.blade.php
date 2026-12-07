@@ -37,7 +37,7 @@
                                 @switch($label)
                                     @case('Status') <x-status-badge :enabled="$product->enabled" /> @break
                                     @case('Stock') <x-stock-level :stock="$product->stock" /> @break
-                                    @case('Category') {{ $product->category?->name }} <span class="text-ink-subtle">(ID {{ $product->category_id }})</span> @break
+                                    @case('Category') {{ $product->category?->name }} @break
                                     @case('Description') <span class="whitespace-pre-line">{{ $value }}</span> @break
                                     @default <span class="tabular-nums">{{ $value }}</span>
                                 @endswitch
@@ -56,11 +56,11 @@
                     <table class="min-w-full divide-y divide-line text-sm">
                         <thead class="bg-surface-muted text-left text-xs font-semibold tracking-wide text-ink-muted uppercase">
                             <tr>
-                                <th class="px-5 py-3">When</th>
-                                <th class="px-5 py-3">By</th>
-                                <th class="px-5 py-3">Reason</th>
-                                <th class="px-5 py-3 text-right">Stock</th>
-                                <th class="px-5 py-3 text-right">Change</th>
+                                <th scope="col" class="px-5 py-3">When</th>
+                                <th scope="col" class="px-5 py-3">By</th>
+                                <th scope="col" class="px-5 py-3">Reason</th>
+                                <th scope="col" class="px-5 py-3 text-right">Stock</th>
+                                <th scope="col" class="px-5 py-3 text-right">Change</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-line">

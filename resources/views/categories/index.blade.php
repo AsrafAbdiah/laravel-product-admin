@@ -29,12 +29,12 @@
                         </div>
                         @can('update', $category)
                         <div class="flex gap-1">
-                            <x-ui.button variant="ghost" size="sm" :href="route('categories.edit', $category)">Edit</x-ui.button>
+                            <x-ui.button variant="ghost" size="sm" :href="route('categories.edit', $category)" :aria-label="'Edit '.$category->name">Edit</x-ui.button>
                             <form method="POST" action="{{ route('categories.destroy', $category) }}"
                                   data-confirm="Delete the category &quot;{{ $category->name }}&quot;?" data-confirm-title="Delete category" data-confirm-label="Delete">
                                 @csrf
                                 @method('DELETE')
-                                <x-ui.button type="submit" variant="ghost" size="sm" class="hover:text-danger">Delete</x-ui.button>
+                                <x-ui.button type="submit" variant="ghost" size="sm" class="hover:text-danger" :aria-label="'Delete '.$category->name">Delete</x-ui.button>
                             </form>
                         </div>
                         @endcan
