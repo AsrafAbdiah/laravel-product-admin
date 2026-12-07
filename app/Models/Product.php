@@ -26,7 +26,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
  */
 // "image_path" is fillable for the service, but no Form Request accepts it,
 // so a client can't point a product at an arbitrary file.
-#[Fillable(['category_id', 'name', 'description', 'image_path', 'price', 'stock', 'enabled'])]
+#[Fillable(['category_id', 'name', 'description', 'image_path', 'thumbnail_path', 'price', 'stock', 'enabled'])]
 #[ObservedBy(ProductObserver::class)]
 class Product extends Model
 {
@@ -122,6 +122,18 @@ class Product extends Model
     {
         return Attribute::get(
             fn () => $this->image_path ? asset('storage/'.$this->image_path) : null
+        );
+    }
+
+    /**
+     * URL of the small picture for lists; the original when there's no thumbnail.
+     *
+     * @return Attribute<?string, never>
+     */
+    protected function thumbnailUrl(): Attribute
+    {
+        return Attribute::get(
+            fn () => $this->thumbnail_path ? asset('storage/'.$this->thumbnail_path) : $this->image_url
         );
     }
 

@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Facades\Excel;
+use RuntimeException;
 
 /**
  * Product business logic shared by the API and the web dashboard,
@@ -24,6 +25,8 @@ use Maatwebsite\Excel\Facades\Excel;
  */
 class ProductService
 {
+    public function __construct(private ProductThumbnail $thumbnails) {}
+
     /**
      * Base query with filters applied and the category eager loaded
      * (only the columns we need), which avoids N+1 queries.
@@ -65,14 +68,12 @@ class ProductService
      */
     public function update(Product $product, array $data): Product
     {
-        $oldImage = $product->image_path;
+        $oldFiles = $this->imageFiles($product);
 
         $product->update($this->withImage($data));
 
-        // Only delete the old file once the database row points somewhere else.
-        if ($oldImage && $oldImage !== $product->image_path) {
-            Storage::disk('public')->delete($oldImage);
-        }
+        // Only delete the old files once the database row points somewhere else.
+        Storage::disk('public')->delete(array_diff($oldFiles, $this->imageFiles($product)));
 
         return $product->load('category:id,name');
     }
@@ -243,14 +244,22 @@ class ProductService
 
         $product->forceDelete();
 
-        if ($product->image_path) {
-            Storage::disk('public')->delete($product->image_path);
-        }
+        Storage::disk('public')->delete($this->imageFiles($product));
     }
 
     /**
-     * Turn the "image" upload and "remove_image" flag into an image_path
-     * value. A new upload wins over remove_image.
+     * The product's photo and thumbnail, as far as it has them.
+     *
+     * @return array<int, string>
+     */
+    private function imageFiles(Product $product): array
+    {
+        return array_values(array_filter([$product->image_path, $product->thumbnail_path]));
+    }
+
+    /**
+     * Turn the "image" upload and "remove_image" flag into image_path and
+     * thumbnail_path values. A new upload wins over remove_image.
      *
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
@@ -262,9 +271,16 @@ class ProductService
         unset($data['image'], $data['remove_image']);
 
         if ($image instanceof UploadedFile) {
-            $data['image_path'] = $image->store('products', 'public');
+            $path = $image->store('products', 'public');
+
+            // Stop here, or a full disk would replace the current photo with nothing.
+            throw_if($path === false, RuntimeException::class, 'The product image could not be saved.');
+
+            $data['image_path'] = $path;
+            $data['thumbnail_path'] = $this->thumbnails->make($path);
         } elseif ($remove) {
             $data['image_path'] = null;
+            $data['thumbnail_path'] = null;
         }
 
         return $data;

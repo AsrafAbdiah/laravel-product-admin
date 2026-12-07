@@ -121,6 +121,26 @@
     color-scheme: dark;
 }
 
+/*
+ * Product tiles: shown when a product has no photo, with the product's
+ * initials. The category picks the colour, so a category's products match.
+ */
+@layer components {
+    .tile-0 { background: #f6e4da; color: #9e421d; }
+    .tile-1 { background: #e0e7df; color: #3f5443; }
+    .tile-2 { background: #f3e6c8; color: #7a5410; }
+    .tile-3 { background: #dfe5ec; color: #3b5068; }
+    .tile-4 { background: #ecdfe6; color: #6f3f58; }
+    .tile-5 { background: #e6e0d3; color: #55503f; }
+
+    .dark .tile-0 { background: #3a2219; color: #f0a07f; }
+    .dark .tile-1 { background: #232e26; color: #a9c4ae; }
+    .dark .tile-2 { background: #352a15; color: #e0b96a; }
+    .dark .tile-3 { background: #1f2933; color: #9dbad6; }
+    .dark .tile-4 { background: #33212b; color: #dba3bf; }
+    .dark .tile-5 { background: #2b2822; color: #c9c0ab; }
+}
+
 /* Editorial display type: tight tracking and balanced leading for headlines. */
 @utility font-display-tight {
     font-family: var(--font-display);

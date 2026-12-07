@@ -1,12 +1,17 @@
-@props(['product', 'size' => 'h-10 w-10'])
+@props(['product', 'size' => 'h-10 w-10', 'full' => false])
 
-{{-- The product photo, or a neutral placeholder when there is none. --}}
+{{--
+    The product's photo: a small copy in lists, or the original with "full".
+    Without a photo, a tile with the product's initials, tinted by category
+    (.tile-0 to .tile-5 in resources/css/app.css).
+--}}
 @if ($product->image_url)
-    <img src="{{ $product->image_url }}" alt="{{ $product->name }}" loading="lazy"
+    <img src="{{ $full ? $product->image_url : $product->thumbnail_url }}" alt="{{ $product->name }}" loading="lazy"
          {{ $attributes->merge(['class' => "$size shrink-0 rounded-lg border border-line object-cover"]) }}>
 @else
-    <div {{ $attributes->merge(['class' => "$size shrink-0 rounded-lg border border-dashed border-line-strong bg-surface-muted text-ink-subtle grid place-items-center"]) }}
-         role="img" aria-label="No image">
-        <x-ui.icon name="image" class="h-1/2 w-1/2" />
+    {{-- Decorative: the product's name is always next to it. --}}
+    <div aria-hidden="true"
+         {{ $attributes->merge(['class' => "$size @container grid shrink-0 place-items-center rounded-lg font-semibold select-none tile-".($product->category_id % 6)]) }}>
+        <span class="text-[36cqi] leading-none tracking-tight">{{ \App\Support\Initials::of($product->name) }}</span>
     </div>
 @endif

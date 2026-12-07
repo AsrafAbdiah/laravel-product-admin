@@ -18,7 +18,7 @@
         </x-ui.page-header>
 
         <div class="grid gap-6 md:grid-cols-[16rem_1fr]">
-            <x-product-image :product="$product" size="aspect-square w-full max-w-64" class="rounded-xl" />
+            <x-product-image :product="$product" size="aspect-square w-full max-w-64" class="rounded-xl" full />
 
             <x-ui.card :padding="false">
                 <dl class="divide-y divide-line text-sm">
