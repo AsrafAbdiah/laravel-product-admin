@@ -39,19 +39,19 @@ Each shop (team) gets its own products, categories, stock history and members, f
 
 ## Features
 
-- **Inventory:** products with images, categories, search, filters and sorting; trash with restore; stock history; Excel/CSV import and export
+- **Inventory:** products with photos (lists load small WebP thumbnails; products without a photo get a tile with their initials), categories, search, filters and sorting; trash with restore; stock history; Excel/CSV import and export
 - **Teams and roles:** sign up creates your shop; invite members by email; Owner, Admin, Staff and Viewer roles (spatie/laravel-permission in teams mode); switch between shops
 - **Security:** two-factor login, email verification, password reset (Fortify); nonce-based Content-Security-Policy and security headers; session management; per-team API rate limits; audit log of every change; expiring API tokens, revoked on password change; spreadsheet exports protected against formula injection; user text escaped in emails
 - **Automation:** low-stock alerts (in-app and email), background imports and exports, weekly stock summary email, scheduled clean-up
 - **Plans:** Free (100 products, 2 members, no import) and Pro (unlimited); payments not connected yet
 - **REST API** with Sanctum tokens (read-only or read-write), documented with Swagger at `/api/documentation`
-- **UI:** warm editorial design system (Instrument Serif, Plus Jakarta Sans, JetBrains Mono; terracotta brand from the logo), an editorial hero with GSAP entrance motion, sidebar app shell, Ctrl+K command palette, dark mode, toasts, confirm dialogs, mobile layouts (Blade, Tailwind 4, Alpine.js)
+- **UI:** warm editorial design system (Instrument Serif, Plus Jakarta Sans, JetBrains Mono; terracotta brand from the logo), an editorial hero with GSAP entrance motion, sidebar app shell, Ctrl+K command palette, dark mode, toasts, confirm dialogs, mobile layouts, keyboard and screen reader support, branded emails and error pages (Blade, Tailwind 4, Alpine.js)
 - **Platform admin** (`/admin`, for BandarOS staff): every shop at a glance (sign-ups per week, Free vs Pro, estimated monthly revenue), search and filter shops, change a shop's plan, suspend it, and "log in as" a member to help them, with every action in that shop's audit log
 - **Onboarding:** a public website (landing page, pricing built from the real plan limits, terms, privacy) and a "Get your shop set up" checklist for new shops
 
 ## Getting started
 
-Requirements: PHP 8.3+ (gd, zip, intl, pdo_mysql, fileinfo), Composer, MySQL/MariaDB, Node 20+.
+Requirements: PHP 8.3+ (gd, exif, zip, intl, pdo_mysql, fileinfo), Composer, MySQL/MariaDB, Node 20+.
 
 ```bash
 composer install
@@ -99,8 +99,9 @@ Tokens expire: login tokens after 30 days, personal tokens after 30 days, 90 day
 - **Authorization:** policies check the role's permissions in the current team plus plan limits, and return clear "upgrade" messages.
 - **Stock history:** a model observer records every stock change; Laravel `Context` labels imports.
 - **Audit log:** spatie/laravel-activitylog, scoped per team.
+- **Photos:** uploading one also saves a 200px WebP copy for lists, turned the right way up using the photo's EXIF data. Run `php artisan bandaros:make-thumbnails` once for photos uploaded before this existed.
 - **Platform admin:** `/admin` deliberately skips the `team` middleware so it can see every shop, and has its own gate instead: anyone who isn't a platform admin gets a 404, and two-factor login is required unless `BANDAROS_ADMIN_REQUIRES_2FA=false` (as in the local demo). Make an admin with `php artisan bandaros:make-admin you@example.com`. "Log in as" asks for the admin's password again, shows a banner, ends by itself after 30 minutes, blocks password, 2FA and API-token changes, and is written to the shop's own audit log so its owner can see it. Members of a suspended shop are blocked on the web and the API.
-- **Tests:** 270 PHPUnit tests, including tenant-isolation and role-matrix suites. Pint and Larastan (level 5) run in CI (`.github/workflows/ci.yml`).
+- **Tests:** 301 PHPUnit tests, including tenant-isolation and role-matrix suites. Pint and Larastan (level 5) run in CI (`.github/workflows/ci.yml`).
 
 ```bash
 php artisan test
