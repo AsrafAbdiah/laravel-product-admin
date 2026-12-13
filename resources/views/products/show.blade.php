@@ -28,6 +28,7 @@
                         'Status' => null,
                         'Price' => 'RM '.number_format($product->price, 2),
                         'Stock' => null,
+                        'Low stock at' => $product->low_stock_at,
                         'Category' => null,
                         'Description' => $product->description ?: '—',
                         'Created' => LocalTime::of($product->created_at)?->format('d M Y, H:i'),
@@ -38,7 +39,7 @@
                             <dd class="col-span-2 min-w-0">
                                 @switch($label)
                                     @case('Status') <x-status-badge :enabled="$product->enabled" /> @break
-                                    @case('Stock') <x-stock-level :stock="$product->stock" /> @break
+                                    @case('Stock') <x-stock-level :product="$product" /> @break
                                     @case('Category') {{ $product->category?->name }} @break
                                     @case('Description') <span class="whitespace-pre-line">{{ $value }}</span> @break
                                     @default <span class="tabular-nums">{{ $value }}</span>

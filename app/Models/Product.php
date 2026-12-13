@@ -26,7 +26,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
  */
 // "image_path" is fillable for the service, but no Form Request accepts it,
 // so a client can't point a product at an arbitrary file.
-#[Fillable(['category_id', 'name', 'description', 'image_path', 'thumbnail_path', 'price', 'stock', 'enabled'])]
+#[Fillable(['category_id', 'name', 'description', 'image_path', 'thumbnail_path', 'price', 'stock', 'low_stock_at', 'enabled'])]
 #[ObservedBy(ProductObserver::class)]
 class Product extends Model
 {
@@ -41,7 +41,7 @@ class Product extends Model
     {
         return LogOptions::defaults()
             ->useLogName('products')
-            ->logOnly(['name', 'category.name', 'description', 'price', 'stock', 'enabled', 'image_path'])
+            ->logOnly(['name', 'category.name', 'description', 'price', 'stock', 'low_stock_at', 'enabled', 'image_path'])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs()
             ->setDescriptionForEvent(fn (string $event) => match ($event) {
@@ -62,9 +62,10 @@ class Product extends Model
     }
 
     /**
-     * Products at or below this stock level count as "low stock".
+     * A new product's low-stock level when none is given. Each product can
+     * have its own (low_stock_at): it's running low at or below that number.
      */
-    public const LOW_STOCK_THRESHOLD = 10;
+    public const DEFAULT_LOW_STOCK_AT = 10;
 
     /**
      * Mirror the database default so a freshly created model reports it too.
@@ -73,6 +74,7 @@ class Product extends Model
      */
     protected $attributes = [
         'enabled' => true,
+        'low_stock_at' => self::DEFAULT_LOW_STOCK_AT,
     ];
 
     /**
@@ -85,6 +87,7 @@ class Product extends Model
         return [
             'price' => 'decimal:2',
             'stock' => 'integer',
+            'low_stock_at' => 'integer',
             'enabled' => 'boolean',
         ];
     }
@@ -138,6 +141,14 @@ class Product extends Model
     }
 
     /**
+     * At or below its own low-stock level (0 means: only when out of stock).
+     */
+    public function isLowStock(): bool
+    {
+        return $this->stock <= $this->low_stock_at;
+    }
+
+    /**
      * Filter by status: "enabled" or "disabled". Any other value is ignored.
      */
     #[Scope]
@@ -169,12 +180,12 @@ class Product extends Model
     }
 
     /**
-     * Only products that are low in stock.
+     * Only products at or below their own low-stock level.
      */
     #[Scope]
     protected function lowStock(Builder $query, bool $onlyLowStock = false): void
     {
-        $query->when($onlyLowStock, fn (Builder $q) => $q->where('stock', '<=', self::LOW_STOCK_THRESHOLD));
+        $query->when($onlyLowStock, fn (Builder $q) => $q->whereColumn('stock', '<=', 'low_stock_at'));
     }
 
     /**

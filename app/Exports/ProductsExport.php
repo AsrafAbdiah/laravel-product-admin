@@ -42,7 +42,7 @@ class ProductsExport implements FromQuery, ShouldAutoSize, WithHeadings, WithMap
      */
     public function headings(): array
     {
-        return ['ID', 'Name', 'Category', 'Description', 'Price', 'Stock', 'Status', 'Created At'];
+        return ['ID', 'Name', 'Category', 'Description', 'Price', 'Stock', 'Low stock at', 'Status', 'Created At'];
     }
 
     /**
@@ -59,6 +59,7 @@ class ProductsExport implements FromQuery, ShouldAutoSize, WithHeadings, WithMap
             SpreadsheetText::protect($row->description),
             $row->price,
             $row->stock,
+            $row->low_stock_at,
             $row->enabled ? 'Enabled' : 'Disabled',
             LocalTime::of($row->created_at)?->format('Y-m-d H:i'),
         ];

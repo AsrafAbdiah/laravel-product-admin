@@ -25,7 +25,7 @@ class DashboardService
             ->toBase()
             ->selectRaw('COUNT(*) as products')
             ->selectRaw('COALESCE(SUM(CASE WHEN enabled = 1 THEN 1 ELSE 0 END), 0) as enabled')
-            ->selectRaw('COALESCE(SUM(CASE WHEN stock <= ? THEN 1 ELSE 0 END), 0) as low_stock', [Product::LOW_STOCK_THRESHOLD])
+            ->selectRaw('COALESCE(SUM(CASE WHEN stock <= low_stock_at THEN 1 ELSE 0 END), 0) as low_stock')
             ->selectRaw('COALESCE(SUM(price * stock), 0) as inventory_value')
             ->first();
 

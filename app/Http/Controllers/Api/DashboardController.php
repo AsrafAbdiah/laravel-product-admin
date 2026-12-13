@@ -24,7 +24,7 @@ class DashboardController extends Controller
                     new OA\Property(property: 'products', type: 'integer', example: 50),
                     new OA\Property(property: 'enabled', type: 'integer', example: 41),
                     new OA\Property(property: 'disabled', type: 'integer', example: 9),
-                    new OA\Property(property: 'low_stock', type: 'integer', example: 6, description: 'Products with stock of 10 or less'),
+                    new OA\Property(property: 'low_stock', type: 'integer', example: 6, description: 'Products at or below their own low_stock_at level'),
                     new OA\Property(property: 'in_trash', type: 'integer', example: 3),
                     new OA\Property(property: 'inventory_value', type: 'string', example: '84210.50', description: 'Sum of price x stock for active products'),
                 ]),

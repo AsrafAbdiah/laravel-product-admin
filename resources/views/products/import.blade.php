@@ -63,6 +63,7 @@
                             <li><strong class="text-ink">Description</strong>: optional</li>
                             <li><strong class="text-ink">Price</strong>: e.g. 49.90, up to 2 decimals</li>
                             <li><strong class="text-ink">Stock</strong>: a whole number, 0 or more</li>
+                            <li><strong class="text-ink">Low stock at</strong>: optional; warn at this number or below (blank means 10)</li>
                             <li><strong class="text-ink">Status</strong>: enabled or disabled (blank means enabled)</li>
                         </ul>
                         <p class="mt-2">Files from "Export" use the same columns, so they can be edited and imported again as new products.</p>

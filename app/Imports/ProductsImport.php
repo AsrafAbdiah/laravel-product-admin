@@ -18,7 +18,7 @@ use Maatwebsite\Excel\Validators\Failure;
 
 /**
  * Creates products from a spreadsheet with the columns:
- * Name, Category, Description, Price, Stock, Status.
+ * Name, Category, Description, Price, Stock, Low stock at (optional), Status.
  *
  * Rows that fail validation are skipped and collected (SkipsFailures),
  * so one bad row doesn't stop the rest of the file from importing.
@@ -77,6 +77,7 @@ class ProductsImport implements SkipsOnFailure, ToModel, WithChunkReading, WithH
             'description' => ['nullable', 'string', 'max:5000'],
             'price' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:99999999.99'],
             'stock' => ['required', 'integer', 'min:0', 'max:4294967295'],
+            'low_stock_at' => ['nullable', 'integer', 'min:0', 'max:4294967295'],
             'status' => ['in:enabled,disabled'],
         ];
     }
@@ -119,6 +120,7 @@ class ProductsImport implements SkipsOnFailure, ToModel, WithChunkReading, WithH
             'description' => $row['description'] ?? null,
             'price' => $row['price'],
             'stock' => (int) $row['stock'],
+            'low_stock_at' => isset($row['low_stock_at']) && $row['low_stock_at'] !== '' ? (int) $row['low_stock_at'] : Product::DEFAULT_LOW_STOCK_AT,
             'enabled' => $row['status'] === 'enabled',
         ]);
     }

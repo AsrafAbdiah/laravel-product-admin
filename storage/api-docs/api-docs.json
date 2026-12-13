@@ -17,7 +17,8 @@
                 "tags": [
                     "Auth"
                 ],
-                "summary": "Log in and receive a Bearer token (full access, limited by your role)",
+                "summary": "Log in and receive a Bearer token (full access, limited by your role; expires after 30 days)",
+                "description": "Accounts with two-factor login on must also send `code`: the 6-digit code from their authenticator app, or one of their recovery codes (each works once).",
                 "operationId": "222b2625838e3c57e017987f73598fda",
                 "requestBody": {
                     "required": true,
@@ -38,6 +39,12 @@
                                         "type": "string",
                                         "format": "password",
                                         "example": "password"
+                                    },
+                                    "code": {
+                                        "description": "Two-factor code or recovery code; required when two-factor login is on",
+                                        "type": "string",
+                                        "example": "123456",
+                                        "nullable": true
                                     }
                                 },
                                 "type": "object"
@@ -59,6 +66,10 @@
                                         "token_type": {
                                             "type": "string",
                                             "example": "Bearer"
+                                        },
+                                        "expires_at": {
+                                            "type": "string",
+                                            "format": "date-time"
                                         },
                                         "user": {
                                             "properties": {
@@ -82,6 +93,9 @@
                                 }
                             }
                         }
+                    },
+                    "403": {
+                        "description": "Email address not verified yet"
                     },
                     "422": {
                         "$ref": "#/components/responses/ValidationFailed"
@@ -450,7 +464,7 @@
                                                     "example": 9
                                                 },
                                                 "low_stock": {
-                                                    "description": "Products with stock of 10 or less",
+                                                    "description": "Products at or below their own low_stock_at level",
                                                     "type": "integer",
                                                     "example": 6
                                                 },
@@ -544,7 +558,7 @@
                     {
                         "name": "low_stock",
                         "in": "query",
-                        "description": "Only products with stock of 10 or less",
+                        "description": "Only products at or below their own low_stock_at level",
                         "required": false,
                         "schema": {
                             "type": "integer",
@@ -964,7 +978,7 @@
                     {
                         "name": "low_stock",
                         "in": "query",
-                        "description": "Only products with stock of 10 or less",
+                        "description": "Only products at or below their own low_stock_at level",
                         "required": false,
                         "schema": {
                             "type": "integer",
@@ -1424,6 +1438,11 @@
                         "type": "integer",
                         "example": 120
                     },
+                    "low_stock_at": {
+                        "description": "Counts as low stock at or below this number",
+                        "type": "integer",
+                        "example": 10
+                    },
                     "enabled": {
                         "type": "boolean",
                         "example": true
@@ -1479,6 +1498,12 @@
                         "example": 120,
                         "minimum": 0
                     },
+                    "low_stock_at": {
+                        "description": "Low stock at or below this number. Optional, default 10",
+                        "type": "integer",
+                        "example": 10,
+                        "minimum": 0
+                    },
                     "enabled": {
                         "type": "boolean",
                         "example": true
@@ -1517,6 +1542,12 @@
                     "stock": {
                         "type": "integer",
                         "example": 120,
+                        "minimum": 0
+                    },
+                    "low_stock_at": {
+                        "description": "Low stock at or below this number. Optional, default 10",
+                        "type": "integer",
+                        "example": 10,
                         "minimum": 0
                     },
                     "enabled": {

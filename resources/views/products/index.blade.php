@@ -149,7 +149,7 @@
                                 </td>
                                 <td class="px-4 py-3 text-ink-muted">{{ $product->category?->name }}</td>
                                 <td class="px-4 py-3 text-right tabular-nums">{{ number_format($product->price, 2) }}</td>
-                                <td class="px-4 py-3 text-right"><x-stock-level :stock="$product->stock" /></td>
+                                <td class="px-4 py-3 text-right"><x-stock-level :product="$product" /></td>
                                 <td class="px-4 py-3"><x-status-badge :enabled="$product->enabled" /></td>
                                 <td class="px-4 py-3">
                                     <div class="flex justify-end gap-1">
@@ -189,7 +189,7 @@
                             </span>
                         </a>
                         <div class="flex shrink-0 flex-col items-end gap-1">
-                            <x-stock-level :stock="$product->stock" />
+                            <x-stock-level :product="$product" />
                             @unless ($product->enabled)
                                 <x-ui.badge>Disabled</x-ui.badge>
                             @endunless

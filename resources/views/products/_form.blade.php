@@ -17,13 +17,17 @@
         <x-ui.textarea name="description" rows="4" maxlength="5000">{{ old('description', $product->description) }}</x-ui.textarea>
     </x-ui.field>
 
-    <div class="grid gap-5 sm:grid-cols-2">
+    <div class="grid gap-5 sm:grid-cols-3">
         <x-ui.field label="Price (RM)" for="price" name="price" required>
             <x-ui.input name="price" type="number" step="0.01" min="0" :value="old('price', $product->price)" required />
         </x-ui.field>
 
         <x-ui.field label="Stock" for="stock" name="stock" required>
             <x-ui.input name="stock" type="number" step="1" min="0" :value="old('stock', $product->stock ?? 0)" required />
+        </x-ui.field>
+
+        <x-ui.field label="Low stock at" for="low_stock_at" name="low_stock_at" hint="Warn when stock drops to this number or below." required>
+            <x-ui.input name="low_stock_at" type="number" step="1" min="0" :value="old('low_stock_at', $product->low_stock_at)" required />
         </x-ui.field>
     </div>
 

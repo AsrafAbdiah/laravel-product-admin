@@ -127,7 +127,7 @@ class ProductApiTest extends TestCase
     public function products_can_be_filtered_by_low_stock(): void
     {
         Product::factory()->count(2)->create(['stock' => 5]);
-        Product::factory()->create(['stock' => Product::LOW_STOCK_THRESHOLD]);
+        Product::factory()->create(['stock' => Product::DEFAULT_LOW_STOCK_AT]);
         Product::factory()->count(3)->create(['stock' => 50]);
 
         $this->getJson('/api/products?low_stock=1')->assertOk()->assertJsonPath('meta.total', 3);

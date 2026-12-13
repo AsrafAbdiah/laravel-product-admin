@@ -34,8 +34,8 @@ class ProductObserver
         $oldStock = (int) $product->getOriginal('stock');
         $this->record($product, $oldStock, Context::get('stock_reason', StockMovement::REASON_UPDATED));
 
-        // Alert only when stock *crosses* into low stock, not on every change below it.
-        if ($oldStock > Product::LOW_STOCK_THRESHOLD && $product->stock <= Product::LOW_STOCK_THRESHOLD) {
+        // Alert only when stock *crosses* the product's low-stock level, not on every change below it.
+        if ($oldStock > $product->low_stock_at && $product->isLowStock()) {
             Notification::send(
                 $product->team->membersWithRole([Roles::OWNER, Roles::ADMIN]),
                 new LowStockNotification($product),

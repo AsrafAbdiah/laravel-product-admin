@@ -19,7 +19,7 @@ class ProductsTemplateExport implements FromArray, ShouldAutoSize, WithHeadings,
      */
     public function headings(): array
     {
-        return ['Name', 'Category', 'Description', 'Price', 'Stock', 'Status'];
+        return ['Name', 'Category', 'Description', 'Price', 'Stock', 'Low stock at', 'Status'];
     }
 
     /**
@@ -28,7 +28,7 @@ class ProductsTemplateExport implements FromArray, ShouldAutoSize, WithHeadings,
     public function array(): array
     {
         return [
-            ['Example: Wireless Mouse (delete this row)', Category::orderBy('name')->value('name') ?? 'Electronics', 'Optional description', 49.90, 25, 'enabled'],
+            ['Example: Wireless Mouse (delete this row)', Category::orderBy('name')->value('name') ?? 'Electronics', 'Optional description', 49.90, 25, 5, 'enabled'],
         ];
     }
 }

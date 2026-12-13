@@ -24,6 +24,7 @@ class ProductResource extends JsonResource
             // Kept as a string ("19.90") so money never suffers float rounding.
             'price' => $this->price,
             'stock' => $this->stock,
+            'low_stock_at' => $this->low_stock_at,
             'enabled' => $this->enabled,
             'category_id' => $this->category_id,
             'category' => new CategoryResource($this->whenLoaded('category')),

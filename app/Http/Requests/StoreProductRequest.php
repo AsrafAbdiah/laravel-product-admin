@@ -30,6 +30,8 @@ class StoreProductRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:5000'],
             'price' => ['required', 'numeric', 'decimal:0,2', 'min:0', 'max:99999999.99'],
             'stock' => ['required', 'integer', 'min:0', 'max:4294967295'],
+            // Optional: new products default to Product::DEFAULT_LOW_STOCK_AT.
+            'low_stock_at' => ['sometimes', 'integer', 'min:0', 'max:4294967295'],
             'enabled' => ['sometimes', 'boolean'],
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
@@ -44,6 +46,7 @@ class StoreProductRequest extends FormRequest
     {
         return [
             'category_id' => 'category',
+            'low_stock_at' => 'low stock level',
         ];
     }
 }

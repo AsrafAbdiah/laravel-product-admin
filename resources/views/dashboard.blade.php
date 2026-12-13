@@ -65,7 +65,7 @@
 
         <x-ui.stat label="Low stock" :value="number_format($totals['low_stock'])" :tone="$totals['low_stock'] ? 'warning' : 'neutral'"
                    :href="route('products.index', ['low_stock' => 1, 'sort' => 'stock'])"
-                   :hint="\App\Models\Product::LOW_STOCK_THRESHOLD.' or fewer left'" />
+                   hint="At or below their alert level" />
 
         <x-ui.stat label="Inventory value" :value="'RM '.number_format((float) $totals['inventory_value'], 2)"
                    hint="Price × stock, across all active products" />
@@ -120,7 +120,7 @@
                                     <span class="block truncate text-sm font-medium">{{ $product->name }}</span>
                                     <span class="block truncate text-xs text-ink-muted">{{ $product->category?->name }}</span>
                                 </span>
-                                <x-stock-level :stock="$product->stock" />
+                                <x-stock-level :product="$product" />
                             </a>
                         </li>
                     @endforeach
