@@ -32,6 +32,7 @@ class DatabaseSeeder extends Seeder
     private const LOW_STOCK_AT = [
         'Cotton Crew Tee' => 30,
         'Water Bottle 750ml' => 25,
+        'Noise-Cancelling Headphones' => 15,
         '27" IPS Monitor' => 3,
         'Adjustable Dumbbells 2x10kg' => 3,
         'House Blend Beans 500g' => 15,

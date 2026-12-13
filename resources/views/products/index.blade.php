@@ -26,7 +26,7 @@
             <div class="flex gap-2 sm:col-span-2">
                 <div class="relative min-w-0 flex-1">
                     <x-ui.icon name="search" class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-subtle" />
-                    <x-ui.input name="search" type="search" :value="$filters['search']" placeholder="Search by name or SKU..." aria-label="Search by name or SKU" class="pl-9" />
+                    <x-ui.input name="search" type="search" :value="$filters['search']" placeholder="Name or SKU..." aria-label="Search by name or SKU" class="pl-9" />
                 </div>
                 <x-ui.button variant="secondary" icon="sliders" class="sm:hidden" aria-controls="product-filters" aria-expanded="false"
                              x-bind:aria-expanded="open" @click="open = ! open">
