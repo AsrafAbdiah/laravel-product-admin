@@ -4,6 +4,7 @@ namespace App\Imports;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Support\Sku;
 use App\Support\SpreadsheetText;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
@@ -18,7 +19,7 @@ use Maatwebsite\Excel\Validators\Failure;
 
 /**
  * Creates products from a spreadsheet with the columns:
- * Name, Category, Description, Price, Stock, Low stock at (optional), Status.
+ * Name, SKU (optional), Category, Description, Price, Stock, Low stock at (optional), Status.
  *
  * Rows that fail validation are skipped and collected (SkipsFailures),
  * so one bad row doesn't stop the rest of the file from importing.
@@ -62,6 +63,10 @@ class ProductsImport implements SkipsOnFailure, ToModel, WithChunkReading, WithH
         $data['status'] = mb_strtolower((string) ($data['status'] ?? '')) ?: 'enabled';
         $data['category_key'] = mb_strtolower((string) ($data['category'] ?? ''));
 
+        // Rows are checked and saved one at a time, so a code used twice in the
+        // same file is caught by the uniqueness rule on its second row.
+        $data['sku'] = Sku::normalise($data['sku'] ?? null);
+
         return $data;
     }
 
@@ -72,6 +77,7 @@ class ProductsImport implements SkipsOnFailure, ToModel, WithChunkReading, WithH
     {
         return [
             'name' => ['required', 'string', 'max:255'],
+            'sku' => ['nullable', 'bail', ...Sku::rules()],
             'category' => ['required'],
             'category_key' => [Rule::in($this->categoryIds->keys()->all())],
             'description' => ['nullable', 'string', 'max:5000'],
@@ -88,6 +94,7 @@ class ProductsImport implements SkipsOnFailure, ToModel, WithChunkReading, WithH
     public function customValidationMessages(): array
     {
         return [
+            ...Sku::messages(),
             'category_key.in' => 'The category does not exist. Create it first, or fix the spelling.',
             'status.in' => 'The status must be "enabled" or "disabled".',
         ];
@@ -100,7 +107,7 @@ class ProductsImport implements SkipsOnFailure, ToModel, WithChunkReading, WithH
      */
     public function customValidationAttributes(): array
     {
-        return ['category_key' => 'category'];
+        return ['category_key' => 'category', 'sku' => 'SKU'];
     }
 
     /**
@@ -117,6 +124,7 @@ class ProductsImport implements SkipsOnFailure, ToModel, WithChunkReading, WithH
         return new Product([
             'category_id' => $this->categoryIds[$row['category_key']],
             'name' => $row['name'],
+            'sku' => $row['sku'] ?? null,
             'description' => $row['description'] ?? null,
             'price' => $row['price'],
             'stock' => (int) $row['stock'],

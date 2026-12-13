@@ -23,6 +23,28 @@ use Illuminate\Support\Str;
 class DatabaseSeeder extends Seeder
 {
     /**
+     * Products that warn earlier or later than the default of 10.
+     *
+     * @var array<string, int>
+     */
+    private const LOW_STOCK_AT = [
+        'Cotton Crew Tee' => 30,
+        'Water Bottle 750ml' => 25,
+        '27" IPS Monitor' => 3,
+        'Adjustable Dumbbells 2x10kg' => 3,
+        'House Blend Beans 500g' => 15,
+    ];
+
+    /**
+     * Demo product codes: the category's first four letters and a number,
+     * e.g. ELEC-001 for the first product in Electronics.
+     */
+    public static function sku(string $category, int $number): string
+    {
+        return strtoupper(substr((string) preg_replace('/[^A-Za-z]/', '', $category), 0, 4)).'-'.str_pad((string) $number, 3, '0', STR_PAD_LEFT);
+    }
+
+    /**
      * name, price (RM), opening stock, description
      *
      * @var array<string, array<int, array{0: string, 1: float, 2: int, 3: string}>>
@@ -153,10 +175,13 @@ class DatabaseSeeder extends Seeder
         foreach ($catalogue as $categoryName => $items) {
             $category = Category::create(['name' => $categoryName]);
 
-            foreach ($items as [$name, $price, $stock, $description]) {
+            foreach ($items as $i => [$name, $price, $stock, $description]) {
                 $products[$name] = Product::create([
                     'category_id' => $category->id,
                     'name' => $name,
+                    'sku' => self::sku($categoryName, $i + 1),
+                    // Fast sellers warn earlier; big-ticket items later.
+                    'low_stock_at' => self::LOW_STOCK_AT[$name] ?? Product::DEFAULT_LOW_STOCK_AT,
                     'description' => $description,
                     'price' => $price,
                     'stock' => $stock,

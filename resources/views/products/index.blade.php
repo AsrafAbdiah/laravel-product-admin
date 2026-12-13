@@ -26,7 +26,7 @@
             <div class="flex gap-2 sm:col-span-2">
                 <div class="relative min-w-0 flex-1">
                     <x-ui.icon name="search" class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-ink-subtle" />
-                    <x-ui.input name="search" type="search" :value="$filters['search']" placeholder="Search by name..." aria-label="Search by name" class="pl-9" />
+                    <x-ui.input name="search" type="search" :value="$filters['search']" placeholder="Search by name or SKU..." aria-label="Search by name or SKU" class="pl-9" />
                 </div>
                 <x-ui.button variant="secondary" icon="sliders" class="sm:hidden" aria-controls="product-filters" aria-expanded="false"
                              x-bind:aria-expanded="open" @click="open = ! open">
@@ -144,7 +144,12 @@
                                 <td class="px-4 py-3">
                                     <a href="{{ route('products.show', $product) }}" class="flex items-center gap-3 font-medium hover:text-brand">
                                         <x-product-image :product="$product" />
-                                        <span>{{ $product->name }}</span>
+                                        <span>
+                                            <span class="block">{{ $product->name }}</span>
+                                            @if ($product->sku)
+                                                <span class="block font-mono text-xs font-normal text-ink-subtle">{{ $product->sku }}</span>
+                                            @endif
+                                        </span>
                                     </a>
                                 </td>
                                 <td class="px-4 py-3 text-ink-muted">{{ $product->category?->name }}</td>
@@ -185,7 +190,7 @@
                             <x-product-image :product="$product" size="h-12 w-12" />
                             <span class="min-w-0 flex-1">
                                 <span class="block truncate font-medium">{{ $product->name }}</span>
-                                <span class="block truncate text-xs text-ink-muted">{{ $product->category?->name }} · RM {{ number_format($product->price, 2) }}</span>
+                                <span class="block truncate text-xs text-ink-muted">@if ($product->sku)<span class="font-mono">{{ $product->sku }}</span> · @endif{{ $product->category?->name }} · RM {{ number_format($product->price, 2) }}</span>
                             </span>
                         </a>
                         <div class="flex shrink-0 flex-col items-end gap-1">

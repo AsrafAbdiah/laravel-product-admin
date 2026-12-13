@@ -125,7 +125,7 @@ Alpine.data('commandPalette', (commands = [], searchUrl = '') => ({
         const products = this.products.map((product) => ({
             group: 'Products',
             label: product.name,
-            hint: [product.category, `${product.stock} in stock`].filter(Boolean).join(' · '),
+            hint: [product.sku, product.category, `${product.stock} in stock`].filter(Boolean).join(' · '),
             url: product.url,
         }));
 

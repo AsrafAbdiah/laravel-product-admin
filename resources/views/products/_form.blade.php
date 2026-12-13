@@ -4,14 +4,20 @@
         <x-ui.input name="name" type="text" :value="old('name', $product->name)" required maxlength="255" />
     </x-ui.field>
 
-    <x-ui.field label="Category" for="category_id" name="category_id" required>
-        <x-ui.select name="category_id" required>
-            <option value="">Select a category</option>
-            @foreach ($categories as $category)
-                <option value="{{ $category->id }}" @selected((int) old('category_id', $product->category_id) === $category->id)>{{ $category->name }}</option>
-            @endforeach
-        </x-ui.select>
-    </x-ui.field>
+    <div class="grid gap-5 sm:grid-cols-2">
+        <x-ui.field label="Category" for="category_id" name="category_id" required>
+            <x-ui.select name="category_id" required>
+                <option value="">Select a category</option>
+                @foreach ($categories as $category)
+                    <option value="{{ $category->id }}" @selected((int) old('category_id', $product->category_id) === $category->id)>{{ $category->name }}</option>
+                @endforeach
+            </x-ui.select>
+        </x-ui.field>
+
+        <x-ui.field label="SKU" for="sku" name="sku" hint="Optional: your own product code, or the barcode number.">
+            <x-ui.input name="sku" type="text" :value="old('sku', $product->sku)" maxlength="64" autocapitalize="characters" spellcheck="false" class="font-mono uppercase" />
+        </x-ui.field>
+    </div>
 
     <x-ui.field label="Description" for="description" name="description">
         <x-ui.textarea name="description" rows="4" maxlength="5000">{{ old('description', $product->description) }}</x-ui.textarea>

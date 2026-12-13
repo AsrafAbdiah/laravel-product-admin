@@ -28,6 +28,7 @@ use OpenApi\Attributes as OA;
     properties: [
         new OA\Property(property: 'id', type: 'integer', example: 1),
         new OA\Property(property: 'name', type: 'string', example: 'Wireless Mouse'),
+        new OA\Property(property: 'sku', type: 'string', nullable: true, example: 'MOU-001'),
         new OA\Property(property: 'description', type: 'string', nullable: true, example: 'Ergonomic 2.4GHz mouse'),
         new OA\Property(property: 'image_url', type: 'string', format: 'uri', nullable: true, example: 'http://localhost:8000/storage/products/abc123.jpg'),
         new OA\Property(property: 'price', type: 'string', example: '49.90', description: 'Decimal as string to avoid float rounding'),
@@ -46,6 +47,7 @@ use OpenApi\Attributes as OA;
     properties: [
         new OA\Property(property: 'category_id', type: 'integer', example: 1),
         new OA\Property(property: 'name', type: 'string', maxLength: 255, example: 'Wireless Mouse'),
+        new OA\Property(property: 'sku', type: 'string', maxLength: 64, nullable: true, example: 'MOU-001', description: 'Optional product code or barcode, unique in the shop. Letters, digits and - _ . /; saved in capitals'),
         new OA\Property(property: 'description', type: 'string', nullable: true, example: 'Ergonomic 2.4GHz mouse'),
         new OA\Property(property: 'price', type: 'number', format: 'float', minimum: 0, example: 49.90),
         new OA\Property(property: 'stock', type: 'integer', minimum: 0, example: 120),
@@ -60,6 +62,7 @@ use OpenApi\Attributes as OA;
     properties: [
         new OA\Property(property: 'category_id', type: 'integer', example: 1),
         new OA\Property(property: 'name', type: 'string', maxLength: 255, example: 'Wireless Mouse'),
+        new OA\Property(property: 'sku', type: 'string', maxLength: 64, nullable: true, example: 'MOU-001', description: 'Optional product code or barcode, unique in the shop. Letters, digits and - _ . /; saved in capitals'),
         new OA\Property(property: 'description', type: 'string', nullable: true),
         new OA\Property(property: 'price', type: 'number', format: 'float', minimum: 0, example: 49.90),
         new OA\Property(property: 'stock', type: 'integer', minimum: 0, example: 120),

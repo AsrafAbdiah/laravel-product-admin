@@ -26,6 +26,7 @@
                 <dl class="divide-y divide-line text-sm">
                     @foreach ([
                         'Status' => null,
+                        'SKU' => $product->sku ?: '—',
                         'Price' => 'RM '.number_format($product->price, 2),
                         'Stock' => null,
                         'Low stock at' => $product->low_stock_at,
@@ -41,6 +42,7 @@
                                     @case('Status') <x-status-badge :enabled="$product->enabled" /> @break
                                     @case('Stock') <x-stock-level :product="$product" /> @break
                                     @case('Category') {{ $product->category?->name }} @break
+                                    @case('SKU') <span class="font-mono">{{ $value }}</span> @break
                                     @case('Description') <span class="whitespace-pre-line">{{ $value }}</span> @break
                                     @default <span class="tabular-nums">{{ $value }}</span>
                                 @endswitch

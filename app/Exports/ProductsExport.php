@@ -9,9 +9,13 @@ use Illuminate\Database\Eloquent\Builder;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromQuery;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithCustomValueBinder;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\WithStrictNullComparison;
+use Maatwebsite\Excel\DefaultValueBinder;
+use PhpOffice\PhpSpreadsheet\Cell\Cell;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 
 /**
  * Exports products to Excel. FromQuery makes Laravel-Excel read the
@@ -20,7 +24,7 @@ use Maatwebsite\Excel\Concerns\WithStrictNullComparison;
  * WithStrictNullComparison matters: without it a stock of 0 is treated
  * like null and written as an empty cell.
  */
-class ProductsExport implements FromQuery, ShouldAutoSize, WithHeadings, WithMapping, WithStrictNullComparison
+class ProductsExport extends DefaultValueBinder implements FromQuery, ShouldAutoSize, WithCustomValueBinder, WithHeadings, WithMapping, WithStrictNullComparison
 {
     use Exportable;
 
@@ -38,11 +42,26 @@ class ProductsExport implements FromQuery, ShouldAutoSize, WithHeadings, WithMap
     }
 
     /**
+     * SKUs (column C) are written as text: a barcode keeps its leading zeros
+     * and isn't shown as 9.56E+12.
+     */
+    public function bindValue(Cell $cell, mixed $value): bool
+    {
+        if ($cell->getColumn() === 'C' && is_string($value)) {
+            $cell->setValueExplicit($value, DataType::TYPE_STRING);
+
+            return true;
+        }
+
+        return parent::bindValue($cell, $value);
+    }
+
+    /**
      * @return array<int, string>
      */
     public function headings(): array
     {
-        return ['ID', 'Name', 'Category', 'Description', 'Price', 'Stock', 'Low stock at', 'Status', 'Created At'];
+        return ['ID', 'Name', 'SKU', 'Category', 'Description', 'Price', 'Stock', 'Low stock at', 'Status', 'Created At'];
     }
 
     /**
@@ -55,6 +74,7 @@ class ProductsExport implements FromQuery, ShouldAutoSize, WithHeadings, WithMap
         return [
             $row->id,
             SpreadsheetText::protect($row->name),
+            $row->sku,
             SpreadsheetText::protect($row->category?->name),
             SpreadsheetText::protect($row->description),
             $row->price,

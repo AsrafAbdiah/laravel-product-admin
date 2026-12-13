@@ -19,6 +19,7 @@ class ProductResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
+            'sku' => $this->sku,
             'description' => $this->description,
             'image_url' => $this->image_url,
             // Kept as a string ("19.90") so money never suffers float rounding.

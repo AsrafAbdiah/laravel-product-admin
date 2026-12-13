@@ -25,15 +25,16 @@ class SearchController extends Controller
             return response()->json(['products' => [], 'categories' => []]);
         }
 
-        $products = Like::contains(Product::query(), 'products.name', $term)
+        $products = Product::search($term)
             ->with('category:id,name')
             ->orderBy('name')
             ->limit(8)
-            ->get(['id', 'name', 'category_id', 'stock'])
+            ->get(['id', 'name', 'sku', 'category_id', 'stock'])
             ->map(fn (Product $product) => [
                 'id' => $product->id,
                 'name' => $product->name,
                 'category' => $product->category?->name,
+                'sku' => $product->sku,
                 'stock' => $product->stock,
                 'url' => route('products.show', $product),
             ]);

@@ -26,7 +26,7 @@ use Spatie\Activitylog\Traits\LogsActivity;
  */
 // "image_path" is fillable for the service, but no Form Request accepts it,
 // so a client can't point a product at an arbitrary file.
-#[Fillable(['category_id', 'name', 'description', 'image_path', 'thumbnail_path', 'price', 'stock', 'low_stock_at', 'enabled'])]
+#[Fillable(['category_id', 'name', 'sku', 'description', 'image_path', 'thumbnail_path', 'price', 'stock', 'low_stock_at', 'enabled'])]
 #[ObservedBy(ProductObserver::class)]
 class Product extends Model
 {
@@ -41,7 +41,7 @@ class Product extends Model
     {
         return LogOptions::defaults()
             ->useLogName('products')
-            ->logOnly(['name', 'category.name', 'description', 'price', 'stock', 'low_stock_at', 'enabled', 'image_path'])
+            ->logOnly(['name', 'sku', 'category.name', 'description', 'price', 'stock', 'low_stock_at', 'enabled', 'image_path'])
             ->logOnlyDirty()
             ->dontSubmitEmptyLogs()
             ->setDescriptionForEvent(fn (string $event) => match ($event) {
@@ -171,12 +171,15 @@ class Product extends Model
     }
 
     /**
-     * Name search when a term is given; % and _ in it are matched literally.
+     * Search by name or SKU when a term is given; % and _ in it are matched literally.
      */
     #[Scope]
     protected function search(Builder $query, ?string $term): void
     {
-        $query->when($term, fn (Builder $q) => Like::contains($q, $q->qualifyColumn('name'), $term));
+        $query->when($term, fn (Builder $q) => $q->where(function (Builder $q) use ($term) {
+            Like::contains($q, $q->qualifyColumn('name'), $term);
+            Like::contains($q, $q->qualifyColumn('sku'), $term, 'or');
+        }));
     }
 
     /**

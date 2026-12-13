@@ -59,6 +59,7 @@
                         <p class="mb-2 font-medium text-ink">Expected columns (first row = headings)</p>
                         <ul class="list-inside list-disc space-y-1">
                             <li><strong class="text-ink">Name</strong>: required</li>
+                            <li><strong class="text-ink">SKU</strong>: optional; your product code or barcode, not already used in this shop</li>
                             <li><strong class="text-ink">Category</strong>: the name of an existing category (not case-sensitive)</li>
                             <li><strong class="text-ink">Description</strong>: optional</li>
                             <li><strong class="text-ink">Price</strong>: e.g. 49.90, up to 2 decimals</li>

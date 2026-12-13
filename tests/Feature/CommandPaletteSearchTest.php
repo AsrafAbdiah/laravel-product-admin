@@ -42,6 +42,7 @@ class CommandPaletteSearchTest extends TestCase
                     'id' => $tea->id,
                     'name' => 'Iced lemon tea',
                     'category' => 'Cold drinks',
+                    'sku' => null,
                     'stock' => 12,
                     'url' => route('products.show', $tea),
                 ]],

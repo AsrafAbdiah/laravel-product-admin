@@ -549,7 +549,7 @@
                     {
                         "name": "search",
                         "in": "query",
-                        "description": "Search by product name",
+                        "description": "Search by product name or SKU",
                         "required": false,
                         "schema": {
                             "type": "string"
@@ -1200,7 +1200,7 @@
                     {
                         "name": "search",
                         "in": "query",
-                        "description": "Search by product name",
+                        "description": "Search by product name or SKU",
                         "required": false,
                         "schema": {
                             "type": "string"
@@ -1418,6 +1418,11 @@
                         "type": "string",
                         "example": "Wireless Mouse"
                     },
+                    "sku": {
+                        "type": "string",
+                        "example": "MOU-001",
+                        "nullable": true
+                    },
                     "description": {
                         "type": "string",
                         "example": "Ergonomic 2.4GHz mouse",
@@ -1482,6 +1487,13 @@
                         "example": "Wireless Mouse",
                         "maxLength": 255
                     },
+                    "sku": {
+                        "description": "Optional product code or barcode, unique in the shop. Letters, digits and - _ . /; saved in capitals",
+                        "type": "string",
+                        "example": "MOU-001",
+                        "nullable": true,
+                        "maxLength": 64
+                    },
                     "description": {
                         "type": "string",
                         "example": "Ergonomic 2.4GHz mouse",
@@ -1528,6 +1540,13 @@
                         "type": "string",
                         "example": "Wireless Mouse",
                         "maxLength": 255
+                    },
+                    "sku": {
+                        "description": "Optional product code or barcode, unique in the shop. Letters, digits and - _ . /; saved in capitals",
+                        "type": "string",
+                        "example": "MOU-001",
+                        "nullable": true,
+                        "maxLength": 64
                     },
                     "description": {
                         "type": "string",

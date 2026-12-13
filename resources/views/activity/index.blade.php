@@ -11,7 +11,7 @@
             default => \Illuminate\Support\Str::limit((string) $value, 60),
         };
     };
-    $labels = ['category.name' => 'category', 'image_path' => 'image'];
+    $labels = ['category.name' => 'category', 'image_path' => 'image', 'sku' => 'SKU', 'low_stock_at' => 'low stock at'];
 @endphp
 
 <x-layout title="Activity">
