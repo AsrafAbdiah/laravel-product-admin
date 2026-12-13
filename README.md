@@ -6,9 +6,9 @@ Inventory management for small shops: a multi-tenant SaaS built with Laravel 13.
 
 Each shop (team) gets its own products, categories, stock history and members, fully isolated from other shops.
 
-![BandarOS demo: the landing page, then finding low stock, restocking a product, and seeing it in the stock history and audit log](docs/screenshots/demo.gif)
+![BandarOS demo: the landing page, then finding low stock, recording a delivery, and seeing it in the stock history and audit log](docs/screenshots/demo.gif)
 
-<sub>Demo: the landing page → the dashboard flags low stock → filter the product list → restock an item running out → it's recorded in the stock history and the audit log → dark mode.</sub>
+<sub>Demo: the landing page → the dashboard flags low stock → filter the product list → record a delivery for an item running out → it's in the stock history with its reason, and in the audit log → dark mode.</sub>
 
 <table>
   <tr>
@@ -20,11 +20,11 @@ Each shop (team) gets its own products, categories, stock history and members, f
     <td align="center"><sub>Dashboard: setup checklist and stock totals</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/products.jpg" alt="Product list with filters, stock badges and bulk actions"></td>
+    <td width="50%"><img src="docs/screenshots/products.jpg" alt="Product list with SKU codes, filters, stock badges and bulk actions"></td>
     <td width="50%"><img src="docs/screenshots/team.jpg" alt="Team page with plan usage, members and roles"></td>
   </tr>
   <tr>
-    <td align="center"><sub>Products: filters, stock badges, bulk actions</sub></td>
+    <td align="center"><sub>Products: SKUs, filters, stock badges, bulk actions</sub></td>
     <td align="center"><sub>Team: plan usage, members and roles</sub></td>
   </tr>
   <tr>
@@ -39,7 +39,8 @@ Each shop (team) gets its own products, categories, stock history and members, f
 
 ## Features
 
-- **Inventory:** products with photos (lists load small WebP thumbnails; products without a photo get a tile with their initials), categories, search, filters and sorting; trash with restore; stock history; Excel/CSV import and export
+- **Inventory:** products with photos (lists load small WebP thumbnails; products without a photo get a tile with their initials), SKU codes (unique per shop), categories, search by name or SKU, filters and sorting; trash with restore; Excel/CSV import and export
+- **Stock:** every change has a reason (received, sold, damaged or lost, returned by customer, or a stock count) and an optional note such as an invoice number, so the history shows why stock moved; each product has its own low-stock level
 - **Teams and roles:** sign up creates your shop; invite members by email; Owner, Admin, Staff and Viewer roles (spatie/laravel-permission in teams mode); switch between shops
 - **Security:** two-factor login, email verification, password reset (Fortify); nonce-based Content-Security-Policy and security headers; session management; per-team API rate limits; audit log of every change; expiring API tokens, revoked on password change; spreadsheet exports protected against formula injection; user text escaped in emails
 - **Automation:** low-stock alerts (in-app and email), background imports and exports, weekly stock summary email, scheduled clean-up
@@ -82,7 +83,7 @@ For background work and scheduled tasks, also run `php artisan queue:work` and `
 | Permission | Owner | Admin | Staff | Viewer |
 |---|:-:|:-:|:-:|:-:|
 | View products, dashboard, export | ✓ | ✓ | ✓ | ✓ |
-| Create and edit products, import | ✓ | ✓ | ✓ | |
+| Create and edit products, adjust stock, import | ✓ | ✓ | ✓ | |
 | Delete, trash, categories | ✓ | ✓ | | |
 | Invite members, change roles, audit log | ✓ | ✓ | | |
 | Change the plan | ✓ | | | |
@@ -91,17 +92,26 @@ For background work and scheduled tasks, also run `php artisan queue:work` and `
 
 Log in with `POST /api/login` (or create a token under Account settings > API tokens) and send `Authorization: Bearer <token>`. Accounts with two-factor login must also send `code` (the 6-digit code, or a recovery code), and the email address must be verified. Requests act on your current shop. Read-only tokens get 403 on anything that changes data.
 
+A till or online store can record each sale as it happens:
+
+```http
+POST /api/products/42/stock-adjustments
+{ "reason": "sold", "quantity": 2, "note": "Order 5531" }
+```
+
+The reasons are `received`, `sold`, `damaged`, `returned` and `counted` (sets stock to the number counted). Taking away more than is in stock gets a 422.
+
 Tokens expire: login tokens after 30 days, personal tokens after 30 days, 90 days or a year (your choice). Changing or resetting your password revokes all of them. Full interactive docs are at `/api/documentation`.
 
 ## How it works
 
 - **Multi-tenancy:** a `BelongsToTeam` trait adds a global scope (`team_id = current team`) and fills `team_id` on new rows. `SetCurrentTeam` middleware sets the team for each request, and runs *before* route model binding, so another shop's records return 404. Validation rules are team-scoped too (`TeamRule`).
 - **Authorization:** policies check the role's permissions in the current team plus plan limits, and return clear "upgrade" messages.
-- **Stock history:** a model observer records every stock change; Laravel `Context` labels imports.
+- **Stock history:** a model observer records every stock change, labelled with Laravel `Context` (an import, a sale, a delivery...). Adjusting stock locks the product's row in a transaction (`lockForUpdate`), so two sales at the same moment can't overwrite each other, and stock never goes below zero. The low-stock alert fires only when stock *crosses* the product's own level, not on every change below it.
 - **Audit log:** spatie/laravel-activitylog, scoped per team.
 - **Photos:** uploading one also saves a 200px WebP copy for lists, turned the right way up using the photo's EXIF data. Run `php artisan bandaros:make-thumbnails` once for photos uploaded before this existed.
 - **Platform admin:** `/admin` deliberately skips the `team` middleware so it can see every shop, and has its own gate instead: anyone who isn't a platform admin gets a 404, and two-factor login is required unless `BANDAROS_ADMIN_REQUIRES_2FA=false` (as in the local demo). Make an admin with `php artisan bandaros:make-admin you@example.com`. "Log in as" asks for the admin's password again, shows a banner, ends by itself after 30 minutes, blocks password, 2FA and API-token changes, and is written to the shop's own audit log so its owner can see it. Members of a suspended shop are blocked on the web and the API.
-- **Tests:** 308 PHPUnit tests, including tenant-isolation and role-matrix suites. Pint and Larastan (level 5) run in CI (`.github/workflows/ci.yml`).
+- **Tests:** 335 PHPUnit tests, including tenant-isolation and role-matrix suites. Pint and Larastan (level 5) run in CI (`.github/workflows/ci.yml`).
 
 ```bash
 php artisan test
