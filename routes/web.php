@@ -107,6 +107,7 @@ Route::middleware(['auth', 'verified', 'team'])->group(function () {
     Route::patch('/products/{product}/restore', [ProductController::class, 'restore'])->withTrashed()->name('products.restore');
     Route::delete('/products/{product}/force', [ProductController::class, 'forceDestroy'])->withTrashed()->name('products.force-destroy');
 
+    Route::post('/products/{product}/stock', [ProductController::class, 'adjustStock'])->name('products.adjust-stock');
     Route::resource('products', ProductController::class);
 
     Route::resource('categories', CategoryController::class)->except('show');

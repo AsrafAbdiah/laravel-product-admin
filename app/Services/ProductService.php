@@ -14,8 +14,10 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Context;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Facades\Excel;
 use RuntimeException;
 
@@ -76,6 +78,50 @@ class ProductService
         Storage::disk('public')->delete(array_diff($oldFiles, $this->imageFiles($product)));
 
         return $product->load('category:id,name');
+    }
+
+    /**
+     * Change stock for a reason (see StockMovement::ADJUSTMENTS): add or take
+     * away $quantity, or for a stock count, set it to $quantity.
+     *
+     * The row is locked while this runs, so two changes at the same moment
+     * (two tills selling the last item) can't overwrite each other. The
+     * history line and any low-stock alert come from ProductObserver.
+     *
+     * @throws ValidationException when it would take stock below zero
+     */
+    public function adjustStock(Product $product, string $reason, int $quantity, ?string $note = null): StockMovement
+    {
+        return DB::transaction(function () use ($product, $reason, $quantity, $note) {
+            $locked = Product::query()->lockForUpdate()->findOrFail($product->getKey());
+            $oldStock = $locked->stock;
+
+            $newStock = match (StockMovement::ADJUSTMENTS[$reason]['does']) {
+                'add' => $oldStock + $quantity,
+                'remove' => $oldStock - $quantity,
+                'set' => $quantity,
+            };
+
+            if ($newStock < 0) {
+                throw ValidationException::withMessages(['quantity' => "Only {$oldStock} in stock, so you can't take away {$quantity}."]);
+            }
+            if ($newStock > 4294967295) {
+                throw ValidationException::withMessages(['quantity' => 'That would take stock above the maximum of 4,294,967,295.']);
+            }
+
+            if ($newStock === $oldStock) {
+                // A count that matches what was recorded is still worth a line in the history.
+                $movement = $locked->recordStockChange($oldStock, $reason, $note);
+            } else {
+                Context::scope(fn () => $locked->update(['stock' => $newStock]), ['stock_reason' => $reason, 'stock_note' => $note]);
+                $movement = $locked->stockMovements()->latest('id')->firstOrFail();
+            }
+
+            // The caller's copy shows the new stock too.
+            $product->setRawAttributes($locked->getAttributes(), true);
+
+            return $movement;
+        });
     }
 
     /**

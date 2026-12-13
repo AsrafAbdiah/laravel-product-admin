@@ -4,12 +4,14 @@ namespace Database\Seeders;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\StockMovement;
 use App\Models\Team;
 use App\Models\TeamInvitation;
 use App\Models\User;
 use App\Support\CurrentTeam;
 use App\Support\Roles;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Str;
 
@@ -214,7 +216,10 @@ class DatabaseSeeder extends Seeder
         foreach ($changes as $daysAgo => $updates) {
             Date::setTestNow($today->subDays($daysAgo));
             foreach ($updates as $name => $newStock) {
-                $products[$name]->update(['stock' => $newStock]);
+                // Recorded the way a shop would: sales take stock away, deliveries add it.
+                $reason = $newStock < $products[$name]->stock ? StockMovement::REASON_SOLD : StockMovement::REASON_RECEIVED;
+                $note = $reason === StockMovement::REASON_RECEIVED ? 'Delivery from supplier' : null;
+                Context::scope(fn () => $products[$name]->update(['stock' => $newStock]), ['stock_reason' => $reason, 'stock_note' => $note]);
             }
         }
 

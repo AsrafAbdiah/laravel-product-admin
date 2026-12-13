@@ -81,12 +81,22 @@ use OpenApi\Attributes as OA;
         new OA\Property(property: 'old_stock', type: 'integer', example: 12),
         new OA\Property(property: 'new_stock', type: 'integer', example: 30),
         new OA\Property(property: 'change', type: 'integer', example: 18, description: 'new_stock minus old_stock; negative when stock went down'),
-        new OA\Property(property: 'reason', type: 'string', enum: ['created', 'updated', 'imported'], example: 'updated'),
+        new OA\Property(property: 'reason', type: 'string', enum: ['created', 'updated', 'imported', 'received', 'sold', 'damaged', 'returned', 'counted'], example: 'received', description: 'updated = edited directly (PATCH/PUT); the last five come from stock adjustments'),
+        new OA\Property(property: 'note', type: 'string', nullable: true, example: 'Invoice 1043'),
         new OA\Property(property: 'user', type: 'object', nullable: true, description: 'Null for system changes such as seeding', properties: [
             new OA\Property(property: 'id', type: 'integer', example: 1),
             new OA\Property(property: 'name', type: 'string', example: 'Admin'),
         ]),
         new OA\Property(property: 'created_at', type: 'string', format: 'date-time'),
+    ],
+)]
+#[OA\Schema(
+    schema: 'StockAdjustmentInput',
+    required: ['reason', 'quantity'],
+    properties: [
+        new OA\Property(property: 'reason', type: 'string', enum: ['received', 'sold', 'damaged', 'returned', 'counted'], example: 'received', description: 'received and returned add the quantity; sold and damaged take it away; counted sets stock to the quantity'),
+        new OA\Property(property: 'quantity', type: 'integer', minimum: 0, example: 24, description: 'At least 1, except for counted, where 0 means none left'),
+        new OA\Property(property: 'note', type: 'string', maxLength: 255, nullable: true, example: 'Invoice 1043'),
     ],
 )]
 #[OA\Schema(

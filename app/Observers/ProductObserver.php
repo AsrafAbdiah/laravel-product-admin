@@ -14,14 +14,15 @@ use Illuminate\Support\Facades\Notification;
  * the change comes from (API, dashboard or import). Doing it in one
  * observer means no code path can forget to log it.
  *
- * Callers can label the change by setting "stock_reason" in Laravel's
- * Context (the import does this), otherwise the event name is used.
+ * Callers can label the change by setting "stock_reason" (and an optional
+ * "stock_note") in Laravel's Context, as imports and stock adjustments do;
+ * otherwise the event name is used.
  */
 class ProductObserver
 {
     public function created(Product $product): void
     {
-        $this->record($product, 0, Context::get('stock_reason', StockMovement::REASON_CREATED));
+        $product->recordStockChange(0, Context::get('stock_reason', StockMovement::REASON_CREATED), Context::get('stock_note'));
     }
 
     public function updated(Product $product): void
@@ -32,7 +33,7 @@ class ProductObserver
 
         // Inside "updated", getOriginal() still holds the value from before the save.
         $oldStock = (int) $product->getOriginal('stock');
-        $this->record($product, $oldStock, Context::get('stock_reason', StockMovement::REASON_UPDATED));
+        $product->recordStockChange($oldStock, Context::get('stock_reason', StockMovement::REASON_UPDATED), Context::get('stock_note'));
 
         // Alert only when stock *crosses* the product's low-stock level, not on every change below it.
         if ($oldStock > $product->low_stock_at && $product->isLowStock()) {
@@ -41,18 +42,5 @@ class ProductObserver
                 new LowStockNotification($product),
             );
         }
-    }
-
-    private function record(Product $product, int $oldStock, string $reason): void
-    {
-        $product->stockMovements()->create([
-            // Always the product's own team, even when no team is set (seeders, queues).
-            'team_id' => $product->team_id,
-            'user_id' => auth()->id(),
-            'old_stock' => $oldStock,
-            'new_stock' => $product->stock,
-            'change' => $product->stock - $oldStock,
-            'reason' => $reason,
-        ]);
     }
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Exports\ProductsExport;
 use App\Exports\ProductsTemplateExport;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\AdjustStockRequest;
 use App\Http\Requests\BulkDeleteProductRequest;
 use App\Http\Requests\ImportProductRequest;
 use App\Http\Requests\IndexProductRequest;
@@ -17,6 +18,7 @@ use App\Support\CurrentTeam;
 use App\Support\LocalTime;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -78,6 +80,19 @@ class ProductController extends Controller
         $this->products->update($product, $request->validated());
 
         return redirect()->route('products.show', $product)->with('success', 'Product updated.');
+    }
+
+    public function adjustStock(AdjustStockRequest $request, Product $product): RedirectResponse
+    {
+        $back = route('products.show', $product).'#adjust-stock';
+
+        try {
+            $movement = $this->products->adjustStock($product, $request->validated('reason'), (int) $request->validated('quantity'), $request->validated('note'));
+        } catch (ValidationException $e) {
+            throw $e->redirectTo($back);
+        }
+
+        return redirect($back)->with('success', "Stock updated: {$movement->old_stock} → {$movement->new_stock}.");
     }
 
     public function destroy(Product $product): RedirectResponse

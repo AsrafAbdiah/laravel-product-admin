@@ -27,6 +27,7 @@ class StockMovementResource extends JsonResource
             'new_stock' => $this->new_stock,
             'change' => $this->change,
             'reason' => $this->reason,
+            'note' => $this->note,
             'user' => $this->whenLoaded('user', fn () => $this->user ? [
                 'id' => $this->user->id,
                 'name' => $this->user->name,

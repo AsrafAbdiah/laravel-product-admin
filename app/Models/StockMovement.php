@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  *
  * @property int $team_id
  */
-#[Fillable(['team_id', 'product_id', 'user_id', 'old_stock', 'new_stock', 'change', 'reason'])]
+#[Fillable(['team_id', 'product_id', 'user_id', 'old_stock', 'new_stock', 'change', 'reason', 'note'])]
 class StockMovement extends Model
 {
     use BelongsToTeam;
@@ -23,6 +23,30 @@ class StockMovement extends Model
     public const REASON_UPDATED = 'updated';
 
     public const REASON_IMPORTED = 'imported';
+
+    public const REASON_RECEIVED = 'received';
+
+    public const REASON_SOLD = 'sold';
+
+    public const REASON_DAMAGED = 'damaged';
+
+    public const REASON_RETURNED = 'returned';
+
+    public const REASON_COUNTED = 'counted';
+
+    /**
+     * The reasons a person picks when adjusting stock: its label, and whether
+     * the quantity is added, taken away, or is the new stock level (a count).
+     *
+     * @var array<string, array{label: string, does: 'add'|'remove'|'set'}>
+     */
+    public const ADJUSTMENTS = [
+        self::REASON_RECEIVED => ['label' => 'Received', 'does' => 'add'],
+        self::REASON_SOLD => ['label' => 'Sold', 'does' => 'remove'],
+        self::REASON_DAMAGED => ['label' => 'Damaged or lost', 'does' => 'remove'],
+        self::REASON_RETURNED => ['label' => 'Returned by customer', 'does' => 'add'],
+        self::REASON_COUNTED => ['label' => 'Stock count', 'does' => 'set'],
+    ];
 
     public const UPDATED_AT = null;
 
@@ -70,7 +94,7 @@ class StockMovement extends Model
             self::REASON_CREATED => 'Created',
             self::REASON_UPDATED => 'Edited',
             self::REASON_IMPORTED => 'Imported',
-            default => ucfirst($this->reason),
+            default => self::ADJUSTMENTS[$this->reason]['label'] ?? ucfirst($this->reason),
         };
     }
 }

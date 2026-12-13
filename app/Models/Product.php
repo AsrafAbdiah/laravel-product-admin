@@ -141,6 +141,23 @@ class Product extends Model
     }
 
     /**
+     * Write one line of stock history: from $oldStock to the current stock.
+     * The product's own team is used, even when no team is set (seeders, queues).
+     */
+    public function recordStockChange(int $oldStock, string $reason, ?string $note = null): StockMovement
+    {
+        return $this->stockMovements()->create([
+            'team_id' => $this->team_id,
+            'user_id' => auth()->id(),
+            'old_stock' => $oldStock,
+            'new_stock' => $this->stock,
+            'change' => $this->stock - $oldStock,
+            'reason' => $reason,
+            'note' => $note,
+        ]);
+    }
+
+    /**
      * At or below its own low-stock level (0 means: only when out of stock).
      */
     public function isLowStock(): bool

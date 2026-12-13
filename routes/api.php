@@ -36,6 +36,7 @@ Route::middleware(['auth:sanctum', 'verified', 'team', 'token.ability', 'throttl
     Route::patch('/products/{product}/restore', [ProductController::class, 'restore'])->withTrashed()->name('products.restore');
     Route::delete('/products/{product}/force', [ProductController::class, 'forceDestroy'])->withTrashed()->name('products.force-destroy');
     Route::get('/products/{product}/stock-movements', [ProductController::class, 'stockMovements'])->withTrashed()->name('products.stock-movements');
+    Route::post('/products/{product}/stock-adjustments', [ProductController::class, 'adjustStock'])->name('products.stock-adjustments');
 
     Route::apiResource('products', ProductController::class);
 });

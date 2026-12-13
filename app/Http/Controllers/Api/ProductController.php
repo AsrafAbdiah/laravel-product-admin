@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Exports\ProductsExport;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\AdjustStockRequest;
 use App\Http\Requests\BulkDeleteProductRequest;
 use App\Http\Requests\ImportProductRequest;
 use App\Http\Requests\IndexProductRequest;
@@ -287,6 +288,31 @@ class ProductController extends Controller
         $this->authorize('view', $product);
 
         return StockMovementResource::collection($this->products->stockHistory($product));
+    }
+
+    #[OA\Post(
+        path: '/api/products/{id}/stock-adjustments',
+        summary: 'Change stock for a reason: received, sold, damaged, returned, or a stock count',
+        description: 'The change is saved in the stock history with its reason and note, and the row is locked while it runs, so simultaneous changes are never lost. Stock can\'t go below zero. Needs permission to edit products, and a read-write token.',
+        security: [['sanctum' => []]],
+        tags: ['Stock history'],
+        parameters: [new OA\Parameter(name: 'id', in: 'path', required: true, schema: new OA\Schema(type: 'integer'))],
+        requestBody: new OA\RequestBody(required: true, content: new OA\JsonContent(ref: '#/components/schemas/StockAdjustmentInput')),
+        responses: [
+            new OA\Response(response: 201, description: 'The stock history entry; new_stock is the product\'s stock now', content: new OA\JsonContent(properties: [
+                new OA\Property(property: 'data', ref: '#/components/schemas/StockMovement'),
+            ])),
+            new OA\Response(ref: '#/components/responses/Unauthenticated', response: 401),
+            new OA\Response(ref: '#/components/responses/Forbidden', response: 403),
+            new OA\Response(ref: '#/components/responses/NotFound', response: 404),
+            new OA\Response(ref: '#/components/responses/ValidationFailed', response: 422),
+        ],
+    )]
+    public function adjustStock(AdjustStockRequest $request, Product $product): JsonResponse
+    {
+        $movement = $this->products->adjustStock($product, $request->validated('reason'), (int) $request->validated('quantity'), $request->validated('note'));
+
+        return (new StockMovementResource($movement->load('user:id,name')))->response()->setStatusCode(201);
     }
 
     #[OA\Get(

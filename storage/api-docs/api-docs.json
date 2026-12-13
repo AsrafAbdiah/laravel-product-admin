@@ -1189,6 +1189,70 @@
                 ]
             }
         },
+        "/api/products/{id}/stock-adjustments": {
+            "post": {
+                "tags": [
+                    "Stock history"
+                ],
+                "summary": "Change stock for a reason: received, sold, damaged, returned, or a stock count",
+                "description": "The change is saved in the stock history with its reason and note, and the row is locked while it runs, so simultaneous changes are never lost. Stock can't go below zero. Needs permission to edit products, and a read-write token.",
+                "operationId": "794ffbca6b55be1b96527deefe27c318",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StockAdjustmentInput"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "The stock history entry; new_stock is the product's stock now",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/StockMovement"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Unauthenticated"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Forbidden"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/NotFound"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationFailed"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/api/products/trash": {
             "get": {
                 "tags": [
@@ -1624,13 +1688,24 @@
                         "example": 18
                     },
                     "reason": {
+                        "description": "updated = edited directly (PATCH/PUT); the last five come from stock adjustments",
                         "type": "string",
-                        "example": "updated",
+                        "example": "received",
                         "enum": [
                             "created",
                             "updated",
-                            "imported"
+                            "imported",
+                            "received",
+                            "sold",
+                            "damaged",
+                            "returned",
+                            "counted"
                         ]
+                    },
+                    "note": {
+                        "type": "string",
+                        "example": "Invoice 1043",
+                        "nullable": true
                     },
                     "user": {
                         "description": "Null for system changes such as seeding",
@@ -1650,6 +1725,39 @@
                     "created_at": {
                         "type": "string",
                         "format": "date-time"
+                    }
+                },
+                "type": "object"
+            },
+            "StockAdjustmentInput": {
+                "required": [
+                    "reason",
+                    "quantity"
+                ],
+                "properties": {
+                    "reason": {
+                        "description": "received and returned add the quantity; sold and damaged take it away; counted sets stock to the quantity",
+                        "type": "string",
+                        "example": "received",
+                        "enum": [
+                            "received",
+                            "sold",
+                            "damaged",
+                            "returned",
+                            "counted"
+                        ]
+                    },
+                    "quantity": {
+                        "description": "At least 1, except for counted, where 0 means none left",
+                        "type": "integer",
+                        "example": 24,
+                        "minimum": 0
+                    },
+                    "note": {
+                        "type": "string",
+                        "example": "Invoice 1043",
+                        "nullable": true,
+                        "maxLength": 255
                     }
                 },
                 "type": "object"

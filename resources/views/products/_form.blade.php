@@ -28,9 +28,20 @@
             <x-ui.input name="price" type="number" step="0.01" min="0" :value="old('price', $product->price)" required />
         </x-ui.field>
 
-        <x-ui.field label="Stock" for="stock" name="stock" required>
-            <x-ui.input name="stock" type="number" step="1" min="0" :value="old('stock', $product->stock ?? 0)" required />
-        </x-ui.field>
+        @if ($product->exists)
+            {{-- Changed with "Adjust stock" on the product page, so every change has a reason. --}}
+            <div>
+                <p class="mb-1.5 text-sm font-medium text-ink">Stock</p>
+                <p class="flex min-h-[38px] flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                    <x-stock-level :product="$product" />
+                    <a href="{{ route('products.show', $product) }}#adjust-stock" class="font-medium text-brand-ink hover:underline">Adjust stock</a>
+                </p>
+            </div>
+        @else
+            <x-ui.field label="Opening stock" for="stock" name="stock" required>
+                <x-ui.input name="stock" type="number" step="1" min="0" :value="old('stock', 0)" required />
+            </x-ui.field>
+        @endif
 
         <x-ui.field label="Low stock at" for="low_stock_at" name="low_stock_at" hint="Warn when stock drops to this number or below." required>
             <x-ui.input name="low_stock_at" type="number" step="1" min="0" :value="old('low_stock_at', $product->low_stock_at)" required />

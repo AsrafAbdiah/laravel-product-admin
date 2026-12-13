@@ -53,6 +53,48 @@
             </x-ui.card>
         </div>
 
+        @can('update', $product)
+            @php $adjustments = \App\Models\StockMovement::ADJUSTMENTS; @endphp
+            {{-- Stock changes with a reason. The preview ("40 → 64") is worked out in the browser; the server checks it again. --}}
+            <x-ui.card title="Adjust stock" class="mt-6 scroll-mt-20" id="adjust-stock">
+                <form method="POST" action="{{ route('products.adjust-stock', $product) }}" autocomplete="off"
+                      x-data="{ reason: @js(old('reason', 'received')), quantity: @js((string) old('quantity', '')), stock: {{ $product->stock }}, does: @js(collect($adjustments)->map(fn ($a) => $a['does'])),
+                               get after() { const q = parseInt(this.quantity, 10) || 0; return { add: this.stock + q, remove: this.stock - q, set: q }[this.does[this.reason]]; } }">
+                    @csrf
+                    <fieldset>
+                        <legend class="mb-2 text-sm font-medium text-ink">Why did it change?</legend>
+                        <div class="flex flex-wrap gap-2">
+                            @foreach ($adjustments as $value => $adjustment)
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="reason" value="{{ $value }}" x-model="reason" class="peer sr-only" @checked(old('reason', 'received') === $value)>
+                                    <span class="inline-flex items-center gap-1.5 rounded-full border border-line-strong px-3 py-1.5 text-sm text-ink-muted transition-colors peer-checked:border-brand peer-checked:bg-brand-soft peer-checked:font-medium peer-checked:text-brand-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand hover:bg-surface-muted">
+                                        <span aria-hidden="true" class="font-mono text-xs">{{ ['add' => '+', 'remove' => '−', 'set' => '='][$adjustment['does']] }}</span>
+                                        {{ $adjustment['label'] }}
+                                    </span>
+                                </label>
+                            @endforeach
+                        </div>
+                        @error('reason') <p class="mt-1.5 text-sm text-danger">{{ $message }}</p> @enderror
+                    </fieldset>
+
+                    <div class="mt-4 grid items-start gap-4 sm:grid-cols-[11rem_1fr_auto]">
+                        <x-ui.field label="Quantity" for="quantity" name="quantity" hint="For a stock count: the number on the shelf." required>
+                            <x-ui.input name="quantity" type="number" step="1" min="0" x-model="quantity" required />
+                        </x-ui.field>
+                        <x-ui.field label="Note" for="note" name="note">
+                            <x-ui.input name="note" type="text" :value="old('note')" maxlength="255" placeholder="Optional, e.g. Invoice 1043" />
+                        </x-ui.field>
+                        <x-ui.button type="submit" class="sm:mt-7">Save</x-ui.button>
+                    </div>
+
+                    <p class="mt-3 text-sm text-ink-muted" aria-live="polite" x-cloak x-show="quantity !== ''">
+                        Stock goes from <span class="font-medium text-ink tabular-nums" x-text="stock"></span>
+                        to <span class="font-medium tabular-nums" :class="after < 0 ? 'text-danger' : 'text-ink'" x-text="after"></span><span x-show="after < 0">, which is more than you have</span>.
+                    </p>
+                </form>
+            </x-ui.card>
+        @endcan
+
         <x-ui.card title="Stock history" :padding="false" class="mt-6">
             @if ($movements->isEmpty())
                 <x-ui.empty-state icon="box" title="No stock changes recorded yet." />
@@ -75,7 +117,12 @@
                                         {{ $movement->created_at->diffForHumans() }}
                                     </td>
                                     <td class="px-5 py-3">{{ $movement->user?->name ?? 'System' }}</td>
-                                    <td class="px-5 py-3 text-ink-muted">{{ $movement->reasonLabel() }}</td>
+                                    <td class="px-5 py-3 text-ink-muted">
+                                        {{ $movement->reasonLabel() }}
+                                        @if ($movement->note)
+                                            <span class="block max-w-64 truncate text-xs text-ink-subtle" title="{{ $movement->note }}">{{ $movement->note }}</span>
+                                        @endif
+                                    </td>
                                     <td class="px-5 py-3 text-right whitespace-nowrap tabular-nums">{{ $movement->old_stock }} &rarr; {{ $movement->new_stock }}</td>
                                     <td class="px-5 py-3 text-right">
                                         <x-ui.badge :tone="$movement->change > 0 ? 'success' : ($movement->change < 0 ? 'danger' : 'neutral')">
