@@ -35,6 +35,7 @@ class CommandPalette
             $this->command('Two-factor login', route('settings.profile').'#two-factor', '2fa security authenticator'),
             $this->command('Active sessions', route('settings.sessions'), 'devices logout security'),
             $this->command('API tokens', route('settings.tokens'), 'api keys integration'),
+            $this->command('Privacy & shops', route('settings.privacy'), 'pdpa download data delete account leave shop hand over owner'),
             $this->command('API documentation', url('/api/documentation'), 'swagger rest docs'),
             $this->command('Toggle dark mode', '#', 'theme light dark appearance', 'theme'),
         ];

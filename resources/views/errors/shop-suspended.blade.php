@@ -16,6 +16,8 @@
 
         <p class="mt-4 text-sm text-ink-muted">If you think this is a mistake, contact BandarOS support.</p>
 
+        <p class="mt-2 text-sm text-ink-muted">You can still <a href="{{ route('settings.privacy') }}" class="font-medium text-brand hover:underline">get your data or close your account</a>.</p>
+
         <form method="POST" action="{{ route('logout') }}" class="mt-5">
             @csrf
             <x-ui.button type="submit" variant="secondary" class="w-full">Log out</x-ui.button>

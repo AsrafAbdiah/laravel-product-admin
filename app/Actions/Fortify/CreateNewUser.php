@@ -2,9 +2,8 @@
 
 namespace App\Actions\Fortify;
 
-use App\Models\Team;
 use App\Models\User;
-use App\Support\Roles;
+use App\Services\TeamService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
@@ -15,6 +14,8 @@ use Laravel\Fortify\Contracts\CreatesNewUsers;
 class CreateNewUser implements CreatesNewUsers
 {
     use PasswordValidationRules;
+
+    public function __construct(private TeamService $teams) {}
 
     /**
      * Sign-up: create the user AND their shop (team), with the user as its
@@ -47,12 +48,8 @@ class CreateNewUser implements CreatesNewUsers
                 'password' => Hash::make($input['password']),
             ]);
 
-            $team = Team::create(['name' => $input['shop_name']]);
-            $user->teams()->attach($team);
-            $user->switchTeam($team);
-
             // The person who signs up owns the shop.
-            $user->setTeamRole($team, Roles::OWNER);
+            $this->teams->create($user, $input['shop_name']);
 
             return $user;
         });

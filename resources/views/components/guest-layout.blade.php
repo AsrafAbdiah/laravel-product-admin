@@ -1,4 +1,4 @@
-@props(['title' => null])
+@props(['title' => null, 'wide' => false])
 
 {{-- Centred layout for pages shown to logged-out visitors (login, and later sign-up). --}}
 <!DOCTYPE html>
@@ -12,7 +12,7 @@
             <x-logo class="h-10" />
         </a>
 
-        <div class="w-full max-w-sm">
+        <div class="w-full {{ $wide ? 'max-w-2xl' : 'max-w-sm' }}">
             {{ $slot }}
         </div>
 

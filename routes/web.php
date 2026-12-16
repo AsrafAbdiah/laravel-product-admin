@@ -13,6 +13,7 @@ use App\Http\Controllers\Web\InvitationController;
 use App\Http\Controllers\Web\MarketingController;
 use App\Http\Controllers\Web\NotificationController;
 use App\Http\Controllers\Web\OnboardingController;
+use App\Http\Controllers\Web\PrivacyController;
 use App\Http\Controllers\Web\ProductController;
 use App\Http\Controllers\Web\SearchController;
 use App\Http\Controllers\Web\SettingsController;
@@ -61,6 +62,15 @@ Route::post('/impersonation/stop', [ImpersonationController::class, 'destroy'])-
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/invitations/{token}', [InvitationController::class, 'show'])->name('invitations.show');
     Route::post('/invitations/{token}', [InvitationController::class, 'accept'])->name('invitations.accept');
+});
+
+// Your own data and shops. Everyone with an account can open this page, even
+// with no shop, a suspended one or an unverified email ("team:optional"), so
+// nobody is stuck with an account they can't close. With no current team,
+// queries aren't team-filtered: only read what belongs to the user here.
+Route::middleware(['auth', 'team:optional'])->group(function () {
+    Route::get('/settings/privacy', [PrivacyController::class, 'show'])->name('settings.privacy');
+    Route::post('/shops', [PrivacyController::class, 'storeShop'])->middleware('verified')->name('shops.store');
 });
 
 // Signed-in, verified members of a team. What each person may do on these

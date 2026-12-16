@@ -161,6 +161,11 @@
             </x-ui.card>
         @endif
 
+        <p class="text-sm text-ink-muted">
+            Leaving{{ auth()->user()->can('managePlan', $team) ? ', handing over or closing' : '' }} this shop? Go to
+            <a href="{{ route('settings.privacy') }}" class="font-medium text-brand hover:underline">Privacy &amp; shops</a>.
+        </p>
+
         {{-- What each role can do --}}
         <x-ui.card title="Roles">
             <dl class="grid gap-4 sm:grid-cols-2">

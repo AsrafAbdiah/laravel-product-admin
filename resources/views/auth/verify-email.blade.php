@@ -24,4 +24,8 @@
             </form>
         </div>
     </x-ui.card>
+
+    <p class="mt-6 text-center text-sm text-ink-muted">
+        Wrong address, or changed your mind? <a href="{{ route('settings.privacy') }}" class="font-medium text-brand hover:underline">Manage your account</a>
+    </p>
 </x-guest-layout>

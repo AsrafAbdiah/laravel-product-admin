@@ -7,6 +7,8 @@ use App\Models\Team;
 use App\Models\TeamInvitation;
 use App\Models\User;
 use App\Notifications\TeamInvitationNotification;
+use App\Support\Roles;
+use App\Support\ShopMembership;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -30,6 +32,40 @@ class TeamService
             ->where('model_has_roles.team_id', $team->id)
             ->where('model_has_roles.model_type', (new User)->getMorphClass())
             ->pluck('roles.name', 'model_has_roles.model_id');
+    }
+
+    /**
+     * Every shop $user belongs to, with their role and the number of members.
+     *
+     * @return Collection<int, ShopMembership>
+     */
+    public function shopsOf(User $user): Collection
+    {
+        $roles = DB::table('model_has_roles')
+            ->join('roles', 'roles.id', '=', 'model_has_roles.role_id')
+            ->where('model_has_roles.model_type', $user->getMorphClass())
+            ->where('model_has_roles.model_id', $user->id)
+            ->pluck('roles.name', 'model_has_roles.team_id');
+
+        return $user->teams()->withCount('users')->orderBy('name')->get()
+            ->toBase()
+            ->map(fn (Team $team) => new ShopMembership($team, $roles->get($team->id), (int) $team->users_count));
+    }
+
+    /**
+     * Open a new shop with $owner as its first member, and switch to it. One
+     * transaction, so there is never a shop without an owner.
+     */
+    public function create(User $owner, string $name): Team
+    {
+        return DB::transaction(function () use ($owner, $name) {
+            $team = Team::create(['name' => $name]);
+            $owner->teams()->attach($team);
+            $owner->switchTeam($team);
+            $owner->setTeamRole($team, Roles::OWNER);
+
+            return $team;
+        });
     }
 
     /**

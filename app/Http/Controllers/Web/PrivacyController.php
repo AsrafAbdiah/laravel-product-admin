@@ -1,0 +1,55 @@
+<?php
+
+namespace App\Http\Controllers\Web;
+
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Services\TeamService;
+use App\Support\CurrentTeam;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
+
+/**
+ * "Privacy & shops": the shops someone belongs to, and their personal data.
+ *
+ * These routes also work for people with no shop, where nothing is
+ * team-filtered, so every query here starts from the signed-in user.
+ */
+class PrivacyController extends Controller
+{
+    public function __construct(private TeamService $teams) {}
+
+    public function show(Request $request, CurrentTeam $currentTeam): View
+    {
+        $user = $request->user();
+
+        return view('settings.privacy', [
+            'user' => $user,
+            'shops' => $this->teams->shopsOf($user),
+            // The normal layout needs a shop, for its menu and counts.
+            'insideApp' => $currentTeam->get() !== null && $user->hasVerifiedEmail(),
+        ]);
+    }
+
+    /**
+     * A fresh start for someone who left, deleted or was removed from their
+     * last shop. Everyone else already has one.
+     */
+    public function storeShop(Request $request): RedirectResponse
+    {
+        $name = $request->validate(['shop_name' => ['required', 'string', 'max:100']])['shop_name'];
+
+        $created = DB::transaction(function () use ($request, $name) {
+            // Locked, so a double click can't open two shops.
+            $user = User::query()->lockForUpdate()->findOrFail($request->user()->id);
+
+            return $user->teams()->exists() ? null : $this->teams->create($user, $name);
+        });
+
+        return $created
+            ? redirect()->route('dashboard')->with('success', "{$created->name} is ready.")
+            : redirect()->route('settings.privacy')->with('error', 'You already belong to a shop.');
+    }
+}

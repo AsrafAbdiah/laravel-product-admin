@@ -15,10 +15,15 @@ class SetCurrentTeam
     /**
      * Work out which team this request belongs to. Runs after the auth
      * middleware, so the user is already known.
+     *
+     * With "team:optional" someone without a usable shop (none at all, or only
+     * suspended ones) is let through with NO current team. Team-scoped queries
+     * are then unfiltered, so those routes must only read the user's own data.
      */
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next, string $mode = 'required'): Response
     {
         $user = $request->user();
+        $optional = $mode === 'optional';
 
         if ($user) {
             // During "log in as", the shop being viewed comes from the session,
@@ -38,19 +43,35 @@ class SetCurrentTeam
                 }
             }
 
+            if ($team === null && $optional) {
+                return $next($request);
+            }
+
             // BandarOS staff usually belong to no shop: send them to their own area.
             if ($team === null && $user->isPlatformAdmin() && ! $request->expectsJson()) {
                 return redirect()->route('admin.overview');
             }
 
             // Fail closed: without a team, team-scoped queries would not be
-            // filtered, so a user with no team is not let in at all.
-            abort_if($team === null, Response::HTTP_FORBIDDEN, 'You are not a member of any team.');
+            // filtered, so a user with no team is not let in at all. On the web
+            // they go to the page where they can start a shop or close their account.
+            if ($team === null) {
+                abort_if($request->expectsJson(), Response::HTTP_FORBIDDEN, 'You are not a member of any team.');
+
+                // Keep messages such as "You left the shop" for the page they end up on.
+                $request->session()->reflash();
+
+                return redirect()->route('settings.privacy');
+            }
 
             // A suspended shop can't be used: move to another shop the user
             // belongs to, or explain why they can't get in.
             if ($team->isSuspended()) {
                 $active = $user->teams()->whereNull('suspended_at')->orderBy('teams.id')->first();
+
+                if (! $active && $optional) {
+                    return $next($request);
+                }
 
                 if (! $active) {
                     abort_if($request->expectsJson(), Response::HTTP_FORBIDDEN, 'This shop is suspended.');
