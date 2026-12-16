@@ -48,7 +48,7 @@
                         @foreach ($activities as $activity)
                             <li class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-5 py-3 text-sm">
                                 <span>
-                                    <span class="font-medium">{{ $activity->causer?->name ?? 'System' }}</span>
+                                    <span class="font-medium">{{ $activity->causerName() }}</span>
                                     {{ $activity->description }}
                                     @if ($activity->log_name === 'platform')
                                         <x-ui.badge tone="brand" class="ml-1">Admin</x-ui.badge>

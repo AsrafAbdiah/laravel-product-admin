@@ -12,11 +12,15 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 use Laravel\Fortify\TwoFactorAuthenticatable;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 
+/**
+ * @property Carbon|null $email_verified_at
+ */
 // Roles are not columns on the user: they live per team (spatie/laravel-permission),
 // and current_team_id is set only through switchTeam(). Neither is mass-assignable.
 #[Fillable(['name', 'email', 'password'])]

@@ -16,16 +16,23 @@ class PlatformAudit
 {
     /**
      * $causer defaults to the logged-in user; pass the admin explicitly when
-     * the session is logged in as someone else ("log in as").
+     * the session is logged in as someone else ("log in as"). When the entry
+     * is about a $member, $description has :member where they are named.
      */
-    public function log(Team $team, string $event, string $description, ?User $causer = null): void
+    public function log(Team $team, string $event, string $description, ?User $causer = null, ?User $member = null): void
     {
         activity('platform')
             ->event($event)
             ->performedOn($team)
             ->causedBy($causer ?? auth()->user())
             // Set explicitly: admin requests have no current team.
-            ->tap(fn (Activity $activity) => $activity->team_id = $team->id)
+            ->tap(function (Activity $activity) use ($team, $description, $member) {
+                $activity->team_id = $team->id;
+
+                if ($member) {
+                    $activity->nameMember($description, $member);
+                }
+            })
             ->log($description);
     }
 }

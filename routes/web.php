@@ -71,6 +71,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 // queries aren't team-filtered: only read what belongs to the user here.
 Route::middleware(['auth', 'team:optional'])->group(function () {
     Route::get('/settings/privacy', [PrivacyController::class, 'show'])->name('settings.privacy');
+    Route::post('/settings/privacy/download', [PrivacyController::class, 'download'])->middleware('throttle:privacy')->name('privacy.download');
     Route::post('/shops', [PrivacyController::class, 'storeShop'])->middleware('verified')->name('shops.store');
 
     // {team} can be any shop the user belongs to, not just the current one.

@@ -29,7 +29,7 @@ class Impersonation
 
     public function start(Request $request, User $admin, User $target, Team $team): void
     {
-        $this->audit->log($team, 'impersonation_started', "started viewing the shop as {$target->name}", $admin);
+        $this->audit->log($team, 'impersonation_started', 'started viewing the shop as :member', $admin, $target);
 
         // The shop being viewed is kept in this session only (see teamId()),
         // so the user's own "current shop" isn't changed behind their back.
@@ -70,7 +70,7 @@ class Impersonation
 
         if ($team) {
             $how = $expired ? 'automatically stopped viewing (time limit)' : 'stopped viewing';
-            $this->audit->log($team, 'impersonation_stopped', "{$how} the shop as {$target?->name}", $admin);
+            $this->audit->log($team, 'impersonation_stopped', "{$how} the shop as :member", $admin, $target);
         }
 
         Auth::guard('web')->login($admin);

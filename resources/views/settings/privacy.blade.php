@@ -58,6 +58,23 @@
             </x-ui.card>
         @endif
 
+        {{-- Personal data --}}
+        <x-ui.card title="Download my data" id="download" class="scroll-mt-20">
+            <p class="text-sm text-ink-muted">
+                An Excel file with what BandarOS holds about you: your profile, shops, sessions, API tokens, notifications,
+                and the changes you made in the shops you belong to.
+                @if ($shops->isNotEmpty()) It doesn't include a shop's products; export those from the Products page. @endif
+            </p>
+            <form method="POST" action="{{ route('privacy.download') }}" class="mt-4 flex flex-wrap items-start gap-3">
+                @csrf
+                <x-ui.field label="Your password" for="download-password" class="min-w-48 flex-1">
+                    <x-ui.input name="password" id="download-password" type="password" required autocomplete="current-password" :invalid="$errors->downloadData->has('password')" />
+                    <x-ui.bag-error :bag="$errors->downloadData" name="password" />
+                </x-ui.field>
+                <x-ui.button type="submit" variant="secondary" icon="download" class="mt-[26px]">Download</x-ui.button>
+            </form>
+        </x-ui.card>
+
         @unless ($insideApp)
             <form method="POST" action="{{ route('logout') }}" class="text-center">
                 @csrf

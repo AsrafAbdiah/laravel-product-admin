@@ -32,11 +32,11 @@
                 @foreach ($activities as $activity)
                     <li class="flex gap-3 px-5 py-3.5">
                         <span class="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-surface-muted text-xs font-semibold text-ink-muted">
-                            {{ mb_strtoupper(mb_substr($activity->causer?->name ?? 'S', 0, 1)) }}
+                            {{ mb_strtoupper(mb_substr($activity->causerName(), 0, 1)) }}
                         </span>
                         <div class="min-w-0 flex-1">
                             <p class="text-sm">
-                                <span class="font-medium">{{ $activity->causer?->name ?? 'System' }}</span>
+                                <span class="font-medium">{{ $activity->causerName() }}</span>
                                 {{ $activity->description }}
                             </p>
 

@@ -91,7 +91,7 @@ class TeamService
         Notification::route('mail', $invitation->email)
             ->notify(new TeamInvitationNotification($invitation, $token));
 
-        $this->log($team, 'member_invited', "invited {$invitation->email} as {$role}");
+        $this->log($team, 'member_invited', "invited :email as {$role}", email: $invitation->email);
 
         return $invitation;
     }
@@ -110,6 +110,12 @@ class TeamService
             $user->switchTeam($team);
             $invitation->delete();
 
+            // The "invited ali@..." entries are about this person from now on.
+            $this->invitedEntries($invitation->email)->where('team_id', $team->id)->each(function (Activity $entry) use ($user) {
+                $entry->properties = collect($entry->properties)->merge(['member_id' => $user->id]);
+                $entry->save();
+            });
+
             $this->log($team, 'member_joined', "joined the shop as {$invitation->role}", $user);
 
             return $team;
@@ -124,7 +130,7 @@ class TeamService
             $this->refuseOwner($oldRole);
             $member->setTeamRole($team, $role);
 
-            $this->log($team, 'role_changed', "changed {$member->name}'s role from {$oldRole} to {$role}");
+            $this->log($team, 'role_changed', "changed :member's role from {$oldRole} to {$role}", member: $member);
         });
     }
 
@@ -140,7 +146,7 @@ class TeamService
             $this->refuseOwner($member->teamRole($team));
             $this->detach($team, $member);
 
-            $this->log($team, 'member_removed', "removed {$member->name} ({$member->email}) from the shop");
+            $this->log($team, 'member_removed', 'removed :member (:email) from the shop', member: $member);
         });
     }
 
@@ -181,7 +187,7 @@ class TeamService
             $newOwner->setTeamRole($team, Roles::OWNER);
             $owner->setTeamRole($team, Roles::ADMIN);
 
-            $this->log($team, 'ownership_transferred', "handed the shop over to {$newOwner->name}", $owner);
+            $this->log($team, 'ownership_transferred', 'handed the shop over to :member', $owner, $newOwner);
 
             DB::afterCommit(fn () => $newOwner->notify(new OwnershipReceivedNotification($team, $owner->name)));
         });
@@ -251,16 +257,41 @@ class TeamService
     }
 
     /**
+     * The "invited ..." audit entries for an email address, in any shop.
+     *
+     * @return Collection<int, Activity>
+     */
+    public function invitedEntries(string $email): Collection
+    {
+        return Activity::withoutGlobalScope('team')
+            ->where('event', 'member_invited')
+            ->whereIn('description', array_map(
+                fn (string $role) => Activity::withNames("invited :email as {$role}", '', mb_strtolower($email)),
+                Roles::assignable(),
+            ))
+            ->get()->toBase();
+    }
+
+    /**
      * Write a team event to the audit log. The team is set explicitly: the
      * person acting may currently be working in a different team.
+     *
+     * When it's about someone else, $description has :member or :email where
+     * they are named (see Activity::nameMember).
      */
-    private function log(Team $team, string $event, string $description, ?User $causer = null): void
+    private function log(Team $team, string $event, string $description, ?User $causer = null, ?User $member = null, ?string $email = null): void
     {
         activity('team')
             ->event($event)
             ->performedOn($team)
             ->causedBy($causer ?? auth()->user())
-            ->tap(fn (Activity $activity) => $activity->team_id = $team->id)
+            ->tap(function (Activity $activity) use ($team, $description, $member, $email) {
+                $activity->team_id = $team->id;
+
+                if ($member || $email) {
+                    $activity->nameMember($description, $member, $email);
+                }
+            })
             ->log($description);
     }
 }

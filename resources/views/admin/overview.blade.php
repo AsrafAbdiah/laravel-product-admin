@@ -65,7 +65,7 @@
                 @foreach ($actions as $action)
                     <li class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-5 py-3 text-sm">
                         <span>
-                            <span class="font-medium">{{ $action->causer?->name ?? 'System' }}</span>
+                            <span class="font-medium">{{ $action->causerName() }}</span>
                             {{ $action->description }}
                             @if ($action->subject)
                                 · <a href="{{ route('admin.shops.show', $action->subject) }}" class="font-medium text-brand-ink hover:underline">{{ $action->subject->name }}</a>
