@@ -13,6 +13,9 @@ class WeeklySummaryNotification extends Notification implements ShouldQueue
 {
     use Queueable;
 
+    /** The person or shop was deleted before this was sent: drop it, don't keep a failed job. */
+    public bool $deleteWhenMissingModels = true;
+
     /**
      * @param  array{products: int, enabled: int, disabled: int, low_stock: int, in_trash: int, inventory_value: string}  $totals
      * @param  array<int, array{name: string, stock: int}>  $lowStock

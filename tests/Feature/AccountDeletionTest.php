@@ -51,7 +51,7 @@ class AccountDeletionTest extends TestCase
     {
         $found = [];
 
-        foreach (Schema::getTableListing(schemaQualified: false) as $table) {
+        foreach (Schema::getTableListing(Schema::getCurrentSchemaListing(), schemaQualified: false) as $table) {
             foreach (DB::table($table)->get() as $row) {
                 $text = mb_strtolower((string) json_encode($row));
                 foreach ($needles as $needle) {
@@ -158,6 +158,23 @@ class AccountDeletionTest extends TestCase
         $this->assertNull($this->owner->fresh());
         $this->assertNotNull($this->defaultTeam->fresh());
         $this->assertSame(Roles::OWNER, $this->leaver->fresh()->teamRole($this->defaultTeam));
+    }
+
+    #[Test]
+    public function emails_still_waiting_to_be_sent_leave_nothing_behind(): void
+    {
+        config(['queue.default' => 'database']);
+        app(TeamService::class)->transfer($this->defaultTeam, $this->owner, $this->leaver);
+        $this->assertGreaterThan(0, DB::table('jobs')->count());
+
+        // The old owner, the new owner and the shop are all gone before the queue runs.
+        $this->deleteAccount($this->owner)->assertRedirect('/');
+        $this->deleteAccount($this->leaver)->assertRedirect('/');
+        $this->artisan('queue:work', ['--stop-when-empty' => true])->assertSuccessful();
+
+        $this->assertSame(0, DB::table('jobs')->count());
+        $this->assertSame(0, DB::table('failed_jobs')->count());
+        $this->assertSame([], $this->mentions('Owner Ali', 'zulaikha'));
     }
 
     #[Test]

@@ -16,6 +16,9 @@ class ShopDeletedNotification extends Notification implements ShouldQueue
 {
     use Queueable;
 
+    /** The person or shop was deleted before this was sent: drop it, don't keep a failed job. */
+    public bool $deleteWhenMissingModels = true;
+
     public function __construct(public string $shopName) {}
 
     /**
