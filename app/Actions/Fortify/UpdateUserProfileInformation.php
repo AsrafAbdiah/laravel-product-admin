@@ -3,6 +3,7 @@
 namespace App\Actions\Fortify;
 
 use App\Models\User;
+use App\Services\TeamService;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -10,6 +11,8 @@ use Laravel\Fortify\Contracts\UpdatesUserProfileInformation;
 
 class UpdateUserProfileInformation implements UpdatesUserProfileInformation
 {
+    public function __construct(private TeamService $teams) {}
+
     /**
      * Validate and update the given user's profile information.
      *
@@ -48,6 +51,12 @@ class UpdateUserProfileInformation implements UpdatesUserProfileInformation
      */
     protected function updateVerifiedUser(User $user, array $input): void
     {
+        // Invitations sent to the old address stay linked to this person, so
+        // deleting their account later finds them.
+        if ($user->hasVerifiedEmail()) {
+            $this->teams->linkInvitedEntries($user, $user->email);
+        }
+
         $user->forceFill([
             'name' => $input['name'],
             'email' => $input['email'],

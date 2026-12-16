@@ -116,7 +116,7 @@
                                     <td class="px-5 py-3 whitespace-nowrap text-ink-muted" title="{{ LocalTime::of($movement->created_at)->format('d M Y, H:i') }}">
                                         {{ $movement->created_at->diffForHumans() }}
                                     </td>
-                                    <td class="px-5 py-3">{{ $movement->user?->name ?? 'System' }}</td>
+                                    <td class="px-5 py-3">{{ $movement->user?->name ?? 'System or deleted user' }}</td>
                                     <td class="px-5 py-3 text-ink-muted">
                                         {{ $movement->reasonLabel() }}
                                         @if ($movement->note)

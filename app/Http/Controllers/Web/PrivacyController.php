@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\AccountDeletion;
 use App\Services\PersonalData;
 use App\Services\TeamService;
 use App\Support\CurrentTeam;
@@ -11,6 +12,7 @@ use App\Support\LocalTime;
 use App\Support\ShopMembership;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -52,6 +54,27 @@ class PrivacyController extends Controller
         $this->confirmPassword($request, 'downloadData', 'download');
 
         return Excel::download($data->export($request->user()), 'bandaros-my-data-'.LocalTime::now()->format('Y-m-d').'.xlsx');
+    }
+
+    /**
+     * Delete the account and everything only this person used.
+     */
+    public function destroyAccount(Request $request, AccountDeletion $deletion): RedirectResponse
+    {
+        $this->confirmPassword($request, 'deleteAccount', 'delete-account');
+
+        try {
+            $deletion->delete($request->user());
+        } catch (ValidationException $e) {
+            throw $e->errorBag('deleteAccount')->redirectTo(route('settings.privacy').'#delete-account');
+        }
+
+        // Not logout(): that saves a new "remember me" token on the user, who is gone.
+        Auth::guard('web')->logoutCurrentDevice();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('home')->with('success', 'Your account was deleted. Thanks for trying BandarOS.');
     }
 
     /**

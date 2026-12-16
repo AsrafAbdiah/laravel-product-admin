@@ -111,10 +111,7 @@ class TeamService
             $invitation->delete();
 
             // The "invited ali@..." entries are about this person from now on.
-            $this->invitedEntries($invitation->email)->where('team_id', $team->id)->each(function (Activity $entry) use ($user) {
-                $entry->properties = collect($entry->properties)->merge(['member_id' => $user->id]);
-                $entry->save();
-            });
+            $this->linkInvitedEntries($user, $invitation->email);
 
             $this->log($team, 'member_joined', "joined the shop as {$invitation->role}", $user);
 
@@ -229,6 +226,25 @@ class TeamService
     }
 
     /**
+     * Part of deleting an account: the shop's log says why this member is gone.
+     */
+    public function recordAccountDeleted(Team $team, User $member): void
+    {
+        $this->log($team, 'member_left', 'deleted their account and left the shop', $member);
+    }
+
+    /**
+     * Hold several teams' rows at once, always in the same order so two
+     * requests can't wait for each other.
+     *
+     * @param  array<int, int>  $teamIds
+     */
+    public function lockAll(array $teamIds): void
+    {
+        Team::query()->whereKey($teamIds)->orderBy('id')->lockForUpdate()->get(['id']);
+    }
+
+    /**
      * Wait for, then hold, the team's row, so membership changes, handovers
      * and deletion happen one at a time. Use inside a transaction.
      */
@@ -254,6 +270,19 @@ class TeamService
         if ($member->current_team_id === $team->id) {
             $member->forceFill(['current_team_id' => null])->save();
         }
+    }
+
+    /**
+     * Remember that the "invited ali@..." entries are about this person, so
+     * they can still be found if the address changes. Only call it for an
+     * address the person has proved is theirs.
+     */
+    public function linkInvitedEntries(User $user, string $email): void
+    {
+        $this->invitedEntries($email)->each(function (Activity $entry) use ($user) {
+            $entry->properties = collect($entry->properties)->merge(['member_id' => $user->id]);
+            $entry->save();
+        });
     }
 
     /**

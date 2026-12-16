@@ -56,6 +56,16 @@ class Activity extends SpatieActivity
     }
 
     /**
+     * The address in an "invited ali@... as staff" entry.
+     */
+    public function invitedEmail(): ?string
+    {
+        return $this->event === 'member_invited' && preg_match('/^invited (\S+@\S+) as \w+$/', $this->description, $match)
+            ? $match[1]
+            : null;
+    }
+
+    /**
      * Take the person's name and email out of this entry for good.
      */
     public function forgetMember(): void

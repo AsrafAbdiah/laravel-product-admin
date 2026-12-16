@@ -129,6 +129,16 @@ class ImpersonationTest extends TestCase
         $this->post(route('two-factor.enable'))->assertSessionHas('error');
         $this->assertNull($this->siti->fresh()->two_factor_secret);
 
+        // Nor may staff take this person's data, or close their shop or account.
+        $shop = $this->siti->currentTeam;
+        $this->post('/settings/privacy/download', ['password' => 'password'])->assertSessionHas('error');
+        $this->post("/shops/{$shop->id}/leave")->assertSessionHas('error');
+        $this->post("/shops/{$shop->id}/transfer", ['new_owner' => 1, 'password' => 'password'])->assertSessionHas('error');
+        $this->delete("/shops/{$shop->id}", ['confirm_name' => $shop->name, 'password' => 'password'])->assertSessionHas('error');
+        $this->delete('/settings/privacy/account', ['password' => 'password'])->assertSessionHas('error');
+        $this->assertNotNull($this->siti->fresh());
+        $this->assertNotNull($shop->fresh());
+
         // And the admin area can't be reached from inside the viewed account.
         $this->get('/admin')->assertSessionHas('error');
     }

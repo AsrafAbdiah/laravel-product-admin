@@ -72,6 +72,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 Route::middleware(['auth', 'team:optional'])->group(function () {
     Route::get('/settings/privacy', [PrivacyController::class, 'show'])->name('settings.privacy');
     Route::post('/settings/privacy/download', [PrivacyController::class, 'download'])->middleware('throttle:privacy')->name('privacy.download');
+    Route::delete('/settings/privacy/account', [PrivacyController::class, 'destroyAccount'])->middleware('throttle:privacy')->name('privacy.account.destroy');
     Route::post('/shops', [PrivacyController::class, 'storeShop'])->middleware('verified')->name('shops.store');
 
     // {team} can be any shop the user belongs to, not just the current one.

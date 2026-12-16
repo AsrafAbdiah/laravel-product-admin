@@ -156,7 +156,7 @@
                                         <span class="text-ink-muted">{{ $movement->product?->name ?? 'Deleted product' }} (in trash)</span>
                                     @endif
                                 </td>
-                                <td class="px-5 py-3">{{ $movement->user?->name ?? 'System' }}</td>
+                                <td class="px-5 py-3">{{ $movement->user?->name ?? 'System or deleted user' }}</td>
                                 <td class="px-5 py-3 text-ink-muted">{{ $movement->reasonLabel() }}</td>
                                 <td class="px-5 py-3 text-right whitespace-nowrap">
                                     <span class="text-ink-subtle tabular-nums">{{ $movement->old_stock }} &rarr; {{ $movement->new_stock }}</span>

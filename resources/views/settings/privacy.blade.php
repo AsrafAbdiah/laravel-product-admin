@@ -75,6 +75,47 @@
             </form>
         </x-ui.card>
 
+        {{-- Delete account --}}
+        @php
+            $unsettled = $shops->filter(fn ($shop) => $shop->keepsOwnerHere());
+            $goingToo = $shops->filter(fn ($shop) => $shop->goesWithOwner());
+        @endphp
+        <x-ui.card title="Delete my account" id="delete-account" class="scroll-mt-20">
+            @if ($user->isPlatformAdmin())
+                <p class="text-sm text-ink-muted">BandarOS staff accounts can't be deleted here. Have your admin access removed first.</p>
+            @elseif ($unsettled->isNotEmpty())
+                <p class="text-sm text-ink-muted">
+                    Other people work in <strong class="text-ink">{{ $unsettled->map(fn ($shop) => $shop->team->name)->join(', ', ' and ') }}</strong>,
+                    which you own. Hand over or delete {{ $unsettled->count() === 1 ? 'that shop' : 'those shops' }} above first, then you can delete your account.
+                </p>
+            @else
+                <p class="text-sm text-ink-muted">
+                    This deletes your profile, sessions, API tokens and notifications straight away, and can't be undone.
+                    Download your data first if you want a copy.
+                </p>
+                <ul class="mt-3 list-disc space-y-1 pl-5 text-sm text-ink-muted">
+                    @if ($goingToo->isNotEmpty())
+                        <li><strong class="text-danger">{{ $goingToo->map(fn ($shop) => $shop->team->name)->join(', ', ' and ') }}</strong> will be deleted too, with all its products and records, because nobody else is in it.</li>
+                    @endif
+                    @if ($shops->count() > $goingToo->count())
+                        <li>Shops you share keep their stock history and activity log, without your name.</li>
+                    @endif
+                </ul>
+                <form method="POST" action="{{ route('privacy.account.destroy') }}" class="mt-4 flex flex-wrap items-start gap-3"
+                      data-confirm="Delete your account for good?{{ $goingToo->isNotEmpty() ? ' This also deletes '.$goingToo->map(fn ($shop) => $shop->team->name)->join(', ', ' and ').'.' : '' }}"
+                      data-confirm-title="Delete account" data-confirm-label="Delete for good">
+                    @csrf
+                    @method('DELETE')
+                    <x-ui.field label="Your password" for="delete-account-password" class="min-w-48 flex-1">
+                        <x-ui.input name="password" id="delete-account-password" type="password" required autocomplete="current-password" :invalid="$errors->deleteAccount->has('password')" />
+                        <x-ui.bag-error :bag="$errors->deleteAccount" name="password" />
+                    </x-ui.field>
+                    <x-ui.button type="submit" variant="danger" class="mt-[26px]">Delete my account</x-ui.button>
+                </form>
+            @endif
+            <x-ui.bag-error :bag="$errors->deleteAccount" name="account" />
+        </x-ui.card>
+
         @unless ($insideApp)
             <form method="POST" action="{{ route('logout') }}" class="text-center">
                 @csrf
