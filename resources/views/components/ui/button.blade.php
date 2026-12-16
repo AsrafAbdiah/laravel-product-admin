@@ -17,7 +17,7 @@
     $variants = [
         'primary' => 'bg-brand text-on-brand hover:bg-brand-hover shadow-sm',
         'secondary' => 'border border-line-strong bg-surface text-ink hover:bg-surface-muted',
-        'danger' => 'bg-danger text-white hover:bg-danger-hover shadow-sm',
+        'danger' => 'bg-danger text-on-brand hover:bg-danger-hover shadow-sm',
         'ghost' => 'text-ink-muted hover:bg-surface-muted hover:text-ink',
     ];
 

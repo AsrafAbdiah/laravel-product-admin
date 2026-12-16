@@ -43,6 +43,7 @@ Each shop (team) gets its own products, categories, stock history and members, f
 - **Stock:** every change has a reason (received, sold, damaged or lost, returned by customer, or a stock count) and an optional note such as an invoice number, so the history shows why stock moved; each product has its own low-stock level
 - **Teams and roles:** sign up creates your shop; invite members by email; Owner, Admin, Staff and Viewer roles (spatie/laravel-permission in teams mode); switch between shops
 - **Security:** two-factor login, email verification, password reset (Fortify); nonce-based Content-Security-Policy and security headers; session management; per-team API rate limits; audit log of every change; expiring API tokens, revoked on password change; spreadsheet exports protected against formula injection; user text escaped in emails
+- **Privacy (PDPA):** download your personal data as Excel; delete your account, which also takes your name out of shared shops' audit logs; leave a shop, hand it over to another member, or delete it with everything in it
 - **Automation:** low-stock alerts (in-app and email), background imports and exports, weekly stock summary email, scheduled clean-up
 - **Plans:** Free (100 products, 2 members, no import) and Pro (unlimited); payments not connected yet
 - **REST API** with Sanctum tokens (read-only or read-write), documented with Swagger at `/api/documentation`
@@ -86,7 +87,8 @@ For background work and scheduled tasks, also run `php artisan queue:work` and `
 | Create and edit products, adjust stock, import | ✓ | ✓ | ✓ | |
 | Delete, trash, categories | ✓ | ✓ | | |
 | Invite members, change roles, audit log | ✓ | ✓ | | |
-| Change the plan | ✓ | | | |
+| Change the plan, hand over or delete the shop | ✓ | | | |
+| Leave the shop | after handing over | ✓ | ✓ | ✓ |
 
 ## API
 
@@ -108,10 +110,11 @@ Tokens expire: login tokens after 30 days, personal tokens after 30 days, 90 day
 - **Multi-tenancy:** a `BelongsToTeam` trait adds a global scope (`team_id = current team`) and fills `team_id` on new rows. `SetCurrentTeam` middleware sets the team for each request, and runs *before* route model binding, so another shop's records return 404. Validation rules are team-scoped too (`TeamRule`).
 - **Authorization:** policies check the role's permissions in the current team plus plan limits, and return clear "upgrade" messages.
 - **Stock history:** a model observer records every stock change, labelled with Laravel `Context` (an import, a sale, a delivery...). Adjusting stock locks the product's row in a transaction (`lockForUpdate`), so two sales at the same moment can't overwrite each other, and stock never goes below zero. The low-stock alert fires only when stock *crosses* the product's own level, not on every change below it.
-- **Audit log:** spatie/laravel-activitylog, scoped per team.
+- **Audit log:** spatie/laravel-activitylog, scoped per team. Entries that name another person also keep a template (`removed :member`) and that person's id, so the name can be erased later without losing the entry.
+- **Deleting accounts and shops:** runs in one transaction with the shop's row locked, so a shop always has exactly one owner and nobody can join one while it is being deleted. Files are removed only after the commit, since they can't be rolled back. A test searches every table for the person's name and email afterwards.
 - **Photos:** uploading one also saves a 200px WebP copy for lists, turned the right way up using the photo's EXIF data. Run `php artisan bandaros:make-thumbnails` once for photos uploaded before this existed.
 - **Platform admin:** `/admin` deliberately skips the `team` middleware so it can see every shop, and has its own gate instead: anyone who isn't a platform admin gets a 404, and two-factor login is required unless `BANDAROS_ADMIN_REQUIRES_2FA=false` (as in the local demo). Make an admin with `php artisan bandaros:make-admin you@example.com`. "Log in as" asks for the admin's password again, shows a banner, ends by itself after 30 minutes, blocks password, 2FA and API-token changes, and is written to the shop's own audit log so its owner can see it. Members of a suspended shop are blocked on the web and the API.
-- **Tests:** 335 PHPUnit tests, including tenant-isolation and role-matrix suites. Pint and Larastan (level 5) run in CI (`.github/workflows/ci.yml`).
+- **Tests:** 366 PHPUnit tests, including tenant-isolation and role-matrix suites. Pint and Larastan (level 5) run in CI (`.github/workflows/ci.yml`).
 
 ```bash
 php artisan test

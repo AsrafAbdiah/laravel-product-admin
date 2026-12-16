@@ -67,11 +67,11 @@
             </p>
             <form method="POST" action="{{ route('privacy.download') }}" class="mt-4 flex flex-wrap items-start gap-3">
                 @csrf
-                <x-ui.field label="Your password" for="download-password" class="min-w-48 flex-1">
+                <x-ui.field label="Your password" for="download-password" class="w-full sm:w-auto sm:flex-1">
                     <x-ui.input name="password" id="download-password" type="password" required autocomplete="current-password" :invalid="$errors->downloadData->has('password')" />
                     <x-ui.bag-error :bag="$errors->downloadData" name="password" />
                 </x-ui.field>
-                <x-ui.button type="submit" variant="secondary" icon="download" class="mt-[26px]">Download</x-ui.button>
+                <x-ui.button type="submit" variant="secondary" icon="download" class="sm:mt-[26px]">Download</x-ui.button>
             </form>
         </x-ui.card>
 
@@ -95,7 +95,7 @@
                 </p>
                 <ul class="mt-3 list-disc space-y-1 pl-5 text-sm text-ink-muted">
                     @if ($goingToo->isNotEmpty())
-                        <li><strong class="text-danger">{{ $goingToo->map(fn ($shop) => $shop->team->name)->join(', ', ' and ') }}</strong> will be deleted too, with all its products and records, because nobody else is in it.</li>
+                        <li><strong class="text-danger">{{ $goingToo->map(fn ($shop) => $shop->team->name)->join(', ', ' and ') }}</strong> will be deleted too, with all products and records, because you are the only member.</li>
                     @endif
                     @if ($shops->count() > $goingToo->count())
                         <li>Shops you share keep their stock history and activity log, without your name.</li>
@@ -106,11 +106,11 @@
                       data-confirm-title="Delete account" data-confirm-label="Delete for good">
                     @csrf
                     @method('DELETE')
-                    <x-ui.field label="Your password" for="delete-account-password" class="min-w-48 flex-1">
+                    <x-ui.field label="Your password" for="delete-account-password" class="w-full sm:w-auto sm:flex-1">
                         <x-ui.input name="password" id="delete-account-password" type="password" required autocomplete="current-password" :invalid="$errors->deleteAccount->has('password')" />
                         <x-ui.bag-error :bag="$errors->deleteAccount" name="password" />
                     </x-ui.field>
-                    <x-ui.button type="submit" variant="danger" class="mt-[26px]">Delete my account</x-ui.button>
+                    <x-ui.button type="submit" variant="danger" class="sm:mt-[26px]">Delete my account</x-ui.button>
                 </form>
             @endif
             <x-ui.bag-error :bag="$errors->deleteAccount" name="account" />
