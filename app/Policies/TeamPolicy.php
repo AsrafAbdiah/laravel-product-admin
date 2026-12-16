@@ -60,6 +60,31 @@ class TeamPolicy
     }
 
     /**
+     * Anyone but the owner can leave. An owner hands the shop over first, so
+     * a shop always has exactly one owner.
+     */
+    public function leave(User $user, Team $team): bool
+    {
+        return $user->belongsToTeam($team) && $user->teamRole($team) !== Roles::OWNER;
+    }
+
+    /**
+     * Make another member the owner.
+     */
+    public function transfer(User $user, Team $team): bool
+    {
+        return $user->teamRole($team) === Roles::OWNER;
+    }
+
+    /**
+     * Delete the shop and everything in it, for good.
+     */
+    public function delete(User $user, Team $team): bool
+    {
+        return $user->teamRole($team) === Roles::OWNER;
+    }
+
+    /**
      * The audit log shows everything everyone did, so only managers see it.
      */
     public function viewActivity(User $user, Team $team): bool

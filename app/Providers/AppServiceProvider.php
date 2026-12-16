@@ -51,6 +51,12 @@ class AppServiceProvider extends ServiceProvider
                 ->response(fn () => back()->withInput()->with('error', 'Too many invitations sent in the last hour. Try again later.'));
         });
 
+        // Closing a shop or account and downloading personal data ask for the
+        // password. Limit the guesses someone at an unlocked computer gets.
+        RateLimiter::for('privacy', fn (Request $request) => Limit::perMinute(6)
+            ->by('user:'.$request->user()?->id)
+            ->response(fn () => redirect()->route('settings.privacy')->with('error', 'Too many tries. Wait a minute, then try again.')));
+
         // The nav shows how many products are in the trash. A view composer
         // keeps that query out of the Blade template itself.
         View::composer('components.layout', function ($view) {

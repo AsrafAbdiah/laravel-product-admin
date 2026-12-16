@@ -17,6 +17,7 @@ use App\Http\Controllers\Web\PrivacyController;
 use App\Http\Controllers\Web\ProductController;
 use App\Http\Controllers\Web\SearchController;
 use App\Http\Controllers\Web\SettingsController;
+use App\Http\Controllers\Web\ShopMembershipController;
 use App\Http\Controllers\Web\TeamController;
 use Illuminate\Support\Facades\Route;
 
@@ -71,6 +72,13 @@ Route::middleware(['auth', 'verified'])->group(function () {
 Route::middleware(['auth', 'team:optional'])->group(function () {
     Route::get('/settings/privacy', [PrivacyController::class, 'show'])->name('settings.privacy');
     Route::post('/shops', [PrivacyController::class, 'storeShop'])->middleware('verified')->name('shops.store');
+
+    // {team} can be any shop the user belongs to, not just the current one.
+    Route::middleware(['verified', 'throttle:privacy'])->group(function () {
+        Route::post('/shops/{team}/leave', [ShopMembershipController::class, 'leave'])->name('shops.leave');
+        Route::post('/shops/{team}/transfer', [ShopMembershipController::class, 'transfer'])->name('shops.transfer');
+        Route::delete('/shops/{team}', [ShopMembershipController::class, 'destroy'])->name('shops.destroy');
+    });
 });
 
 // Signed-in, verified members of a team. What each person may do on these

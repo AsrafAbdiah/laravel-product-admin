@@ -51,15 +51,15 @@ final class Roles
      * Short descriptions for the team page.
      */
     public const DESCRIPTIONS = [
-        self::OWNER => 'Full access. Created the shop; cannot be removed.',
+        self::OWNER => 'Full access. Chooses the plan, and can hand over or delete the shop.',
         self::ADMIN => 'Full access, including inviting and managing members.',
         self::STAFF => 'Adds and edits products and stock. Cannot delete or manage the team.',
         self::VIEWER => 'Read-only access, plus exports.',
     ];
 
     /**
-     * Roles that can be given to someone from the team page. "Owner" is
-     * only ever the person who created the shop.
+     * Roles that can be given to someone from the team page. There is
+     * one owner per shop, who can only hand it over (TeamService::transfer).
      *
      * @return array<int, string>
      */

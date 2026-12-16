@@ -39,7 +39,19 @@
                                     </p>
                                 </div>
                                 <x-ui.badge :tone="$shop->isOwner() ? 'brand' : 'neutral'">{{ $shop->role ? ucfirst($shop->role) : 'No role' }}</x-ui.badge>
+                                @if (! $shop->isOwner())
+                                    <form method="POST" action="{{ route('shops.leave', $shop->team) }}"
+                                          data-confirm="Leave {{ $shop->team->name }}? You lose access straight away. To come back, you need a new invitation."
+                                          data-confirm-title="Leave shop" data-confirm-label="Leave">
+                                        @csrf
+                                        <x-ui.button type="submit" variant="secondary" size="sm" :aria-label="'Leave '.$shop->team->name">Leave</x-ui.button>
+                                    </form>
+                                @endif
                             </div>
+
+                            @if ($shop->isOwner())
+                                @include('settings._shop-owner-actions', ['team' => $shop->team, 'others' => $candidates[$shop->team->id] ?? collect()])
+                            @endif
                         </li>
                     @endforeach
                 </ul>

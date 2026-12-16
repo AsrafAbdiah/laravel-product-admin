@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\TeamService;
 use App\Support\CurrentTeam;
+use App\Support\ShopMembership;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -24,10 +25,15 @@ class PrivacyController extends Controller
     public function show(Request $request, CurrentTeam $currentTeam): View
     {
         $user = $request->user();
+        $shops = $this->teams->shopsOf($user);
 
         return view('settings.privacy', [
             'user' => $user,
-            'shops' => $this->teams->shopsOf($user),
+            'shops' => $shops,
+            // For the shops they own: who could take over.
+            'candidates' => $shops->filter->isOwner()->mapWithKeys(fn (ShopMembership $shop) => [
+                $shop->team->id => $shop->team->users()->whereKeyNot($user->id)->whereNotNull('email_verified_at')->orderBy('name')->get(['users.id', 'name']),
+            ]),
             // The normal layout needs a shop, for its menu and counts.
             'insideApp' => $currentTeam->get() !== null && $user->hasVerifiedEmail(),
         ]);

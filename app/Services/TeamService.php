@@ -6,13 +6,17 @@ use App\Models\Activity;
 use App\Models\Team;
 use App\Models\TeamInvitation;
 use App\Models\User;
+use App\Notifications\OwnershipReceivedNotification;
+use App\Notifications\ShopDeletedNotification;
 use App\Notifications\TeamInvitationNotification;
 use App\Support\Roles;
 use App\Support\ShopMembership;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Team membership: invitations, roles and removing members.
@@ -98,7 +102,8 @@ class TeamService
     public function accept(TeamInvitation $invitation, User $user): Team
     {
         return DB::transaction(function () use ($invitation, $user) {
-            $team = $invitation->team;
+            // Locked: nobody joins a shop while it is being deleted.
+            $team = $this->lock($invitation->team);
 
             $user->teams()->syncWithoutDetaching([$team->id]);
             $user->setTeamRole($team, $invitation->role);
@@ -113,10 +118,14 @@ class TeamService
 
     public function changeRole(Team $team, User $member, string $role): void
     {
-        $oldRole = $member->teamRole($team);
-        $member->setTeamRole($team, $role);
+        DB::transaction(function () use ($team, $member, $role) {
+            $this->lock($team);
+            $oldRole = $member->teamRole($team);
+            $this->refuseOwner($oldRole);
+            $member->setTeamRole($team, $role);
 
-        $this->log($team, 'role_changed', "changed {$member->name}'s role from {$oldRole} to {$role}");
+            $this->log($team, 'role_changed', "changed {$member->name}'s role from {$oldRole} to {$role}");
+        });
     }
 
     /**
@@ -127,15 +136,118 @@ class TeamService
     public function removeMember(Team $team, User $member): void
     {
         DB::transaction(function () use ($team, $member) {
-            $member->setTeamRole($team, null);
-            $member->teams()->detach($team);
-
-            if ($member->current_team_id === $team->id) {
-                $member->forceFill(['current_team_id' => null])->save();
-            }
+            $this->lock($team);
+            $this->refuseOwner($member->teamRole($team));
+            $this->detach($team, $member);
 
             $this->log($team, 'member_removed', "removed {$member->name} ({$member->email}) from the shop");
         });
+    }
+
+    /**
+     * Leave of your own accord. The owner can't: they hand the shop over first.
+     */
+    public function leave(Team $team, User $member): void
+    {
+        DB::transaction(function () use ($team, $member) {
+            $this->lock($team);
+            $this->refuseOwner($member->teamRole($team));
+            $this->detach($team, $member);
+
+            $this->log($team, 'member_left', 'left the shop', $member);
+        });
+    }
+
+    /**
+     * Make $newOwner the owner, and the old owner an admin. The team row is
+     * locked, so two handovers at once can't leave two owners, or none.
+     *
+     * @throws ValidationException when $newOwner can't take over
+     */
+    public function transfer(Team $team, User $owner, User $newOwner): void
+    {
+        DB::transaction(function () use ($team, $owner, $newOwner) {
+            $this->lock($team);
+
+            $allowed = $owner->teamRole($team) === Roles::OWNER
+                && $newOwner->isNot($owner)
+                && $newOwner->belongsToTeam($team)
+                && $newOwner->hasVerifiedEmail();
+
+            if (! $allowed) {
+                throw ValidationException::withMessages(['new_owner' => 'Choose a member of this shop with a verified email address.']);
+            }
+
+            $newOwner->setTeamRole($team, Roles::OWNER);
+            $owner->setTeamRole($team, Roles::ADMIN);
+
+            $this->log($team, 'ownership_transferred', "handed the shop over to {$newOwner->name}", $owner);
+
+            DB::afterCommit(fn () => $newOwner->notify(new OwnershipReceivedNotification($team, $owner->name)));
+        });
+    }
+
+    /**
+     * Delete a shop and everything in it, for good. Other members are told by email.
+     */
+    public function delete(Team $team, User $owner): void
+    {
+        DB::transaction(function () use ($team, $owner) {
+            $this->lock($team);
+            $others = $team->users()->whereKeyNot($owner->id)->get();
+
+            // Products before categories: a category with products can't be
+            // deleted. Straight to the tables, because this includes the trash
+            // and needs no audit entries: the shop's log is deleted too.
+            $photos = DB::table('products')->where('team_id', $team->id)->get(['image_path', 'thumbnail_path'])
+                ->flatMap(fn (object $product) => [$product->image_path, $product->thumbnail_path])
+                ->filter()->values()->all();
+            DB::table('products')->where('team_id', $team->id)->delete();
+            DB::table('categories')->where('team_id', $team->id)->delete();
+
+            // These have no foreign key to the team, so nothing cascades.
+            DB::table('model_has_roles')->where('team_id', $team->id)->delete();
+            DB::table('model_has_permissions')->where('team_id', $team->id)->delete();
+            DB::table('notifications')->where('data->team_id', $team->id)->delete();
+
+            // Memberships, invitations, stock history and the audit log cascade.
+            $team->delete();
+
+            // Files can't be rolled back, so they go only once the rows are gone.
+            DB::afterCommit(function () use ($team, $photos, $others) {
+                Storage::disk('public')->delete($photos);
+                Storage::disk('local')->deleteDirectory("exports/{$team->id}");
+                Notification::send($others, new ShopDeletedNotification($team->name));
+            });
+        });
+    }
+
+    /**
+     * Wait for, then hold, the team's row, so membership changes, handovers
+     * and deletion happen one at a time. Use inside a transaction.
+     */
+    private function lock(Team $team): Team
+    {
+        return Team::query()->lockForUpdate()->findOrFail($team->id);
+    }
+
+    /**
+     * The policy already refuses this; checked again under the lock in case
+     * the person became the owner a moment ago.
+     */
+    private function refuseOwner(?string $role): void
+    {
+        abort_if($role === Roles::OWNER, 403, 'The owner must hand the shop over first.');
+    }
+
+    private function detach(Team $team, User $member): void
+    {
+        $member->setTeamRole($team, null);
+        $member->teams()->detach($team);
+
+        if ($member->current_team_id === $team->id) {
+            $member->forceFill(['current_team_id' => null])->save();
+        }
     }
 
     /**

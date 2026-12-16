@@ -27,6 +27,9 @@ class ImpersonationGuard
         'settings.tokens.destroy',
         'settings.sessions.destroy',
         'invitations.accept',
+        // Closing accounts and shops, or taking someone's data, is never staff's to do.
+        'privacy.*',
+        'shops.*',
         // The audit log records one shop; don't wander into the user's other shops.
         'teams.switch',
         'admin.*',

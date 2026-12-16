@@ -19,6 +19,7 @@
                     @php
                         $icon = match ($notification->data['type'] ?? null) {
                             'low_stock' => 'alert',
+                            'ownership_received' => 'store',
                             'export_ready' => 'download',
                             'import_finished' => 'upload',
                             default => 'bell',
